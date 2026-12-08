@@ -1,0 +1,1 @@
+{"actions":[{"command":"button.onOff","params":{"_target":"rect_0","enable":true,"target":"rect_0","toggle":true}}],"name":"onOff"}

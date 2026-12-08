@@ -1,0 +1,1 @@
+{"actions":[{"command":"physics.applyForce","params":{"_target":"rect_0","target":"rect_0","xForce":0,"yForce":0}}],"name":"applyForce"}

@@ -1,0 +1,1 @@
+{"actions":[{"command":"physics.gravity","params":{"_target":"rect_0","target":"rect_0","xg":0,"yg":0}}],"name":"gravity"}
