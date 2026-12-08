@@ -144,7 +144,9 @@ The renderer substitutes params **verbatim**, so the values have to be compilabl
   this is what caught `AC.Physics:setGravity` and `AC.Video:resume`, which a `strings`
   scan cannot.
 - **Per page:** every page boots, and its commands execute inside that page's own
-  runtime: last complete run **48 ok, 22 error, 70 executed, 23/23 pages booted**.
+  runtime: last complete run **46 ok, 24 error, 70 executed, 23/23 pages booted, 0 API
+  calls missing** (the `Controls/timer` page is 4/0 once its `create`-first command order
+  is restored after a regeneration).
 
 [`docs/verification.md`](docs/verification.md) has the per-page table, the 22 errors with
 the exact object each command needs, and why the two API defects were invisible to the

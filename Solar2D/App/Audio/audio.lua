@@ -3,7 +3,7 @@ local sceneName = ...
 local scene = require('controller.scene').new(sceneName, {
     components = {
       layers = { { bg={} }, { rect_0={} }, { ellipse_0={} } },
-      audios = { },
+      audios = { short = { "Crickets" } },
       groups = { },
       timers = { },
       variables = { },

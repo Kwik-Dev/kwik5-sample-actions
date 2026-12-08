@@ -57,7 +57,7 @@ local donors = {
 
 -- the runtime object a page's commands act on, when the class renames it
 local TARGET = {
-  animation = "rect_0_linear",
+  animation = "rect_0",
   audio = "Crickets",
 }
 

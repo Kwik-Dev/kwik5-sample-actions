@@ -1,6 +1,6 @@
 local env = require("env")
-env.book   = "Animation"
-env.page = "animation"
+env.book   = "Replacements"
+env.page = "particles"
 env.lang   = ""
 --
 env.restore = false

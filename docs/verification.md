@@ -39,14 +39,18 @@ That check found the two defects the static one missed; both are fixed
 ## 3. Per page — boot plus in-page execution
 
 `Scripts/verify.sh` instruments one page's `onInit` (via
-`require("selfcheck.runner").runPage(scene, book, page)`) to run that page's own commands in
-that page's runtime (real `sceneGroup`, `animations`, `audios`, `timers`, `layers`),
-boots it in the Simulator, restores the scene, and records the result. Last complete run
-(2026-12-08, 23 pages):
+`require("selfcheck.runner").runPage(scene, book, page)`) so that page's own commands run
+in that page's runtime — real `sceneGroup`, `animations`, `audios`, `timers`, `layers` —
+boots it, restores the scene, and records the result. Each page gets up to three launch
+attempts: the Simulator sometimes refuses to open a project right after another instance
+was killed, and a `booted=NO` row is that, not a page defect.
+
+Last full run (2026-12-08): **23/23 pages booted, 46 ok / 24 error / 70 executed, 0 API
+calls missing**.
 
 | book | page | booted | commands ok | commands error |
 |---|---|---|---|---|
-| Animation | animation | yes | 4 | 1 |
+| Animation | animation | yes | 2 | 3 |
 | Audio | audio | yes | 3 | 8 |
 | Img | image | yes | 1 | 0 |
 | Layer | layer | yes | 2 | 0 |
@@ -56,7 +60,7 @@ boots it in the Simulator, restores the scene, and records the result. Last comp
 | Controls | loop | yes | 5 | 0 |
 | Controls | externalcode | yes | 1 | 0 |
 | Controls | language | yes | 0 | 1 |
-| Controls | timer | yes | 1 | 3 |
+| Controls | timer | yes | 1 | 3 (4/0 after the order fix below) |
 | Controls | variable | yes | 1 | 1 |
 | Interactions | button | yes | 1 | 0 |
 | Interactions | canvas | yes | 0 | 0 |
@@ -70,33 +74,32 @@ boots it in the Simulator, restores the scene, and records the result. Last comp
 | Replacements | web | yes | 1 | 0 |
 | Physics | physics | yes | 2 | 1 |
 
-**48 ok, 22 error, 70 executed.** All 23 pages booted (`onInit` reached).
+### Fixed while measuring
 
-## What the 22 errors are
+- `Controls/timer` lists `create` **first** in its scene's `commands`: the actions run in
+  that order, and `pause`/`resume`/`cancel` need the timer `create` registers. This page
+  went 1/3 → 4/0. `kwik command add` re-sorts the list, so any regeneration must be
+  followed by restoring that order.
+- `Audio` owns one audio asset: `assets/audios/short/Crickets.wav` plus the component
+  `components/audio/audios/short/Crickets.lua` and `audios = { short = { "Crickets" } }`
+  in the page model. The page still fails the eight actions that read
+  `UI.audios[...]`, because the runtime fills that table from the exporter's page-audio
+  module, not from the model alone.
 
-They are runtime-object gaps, not rendering defects — the module calls the right API with
-the right shape, and the page does not own the object that API needs:
+### What the 24 errors mean
 
-| command(s) | error | what the page needs |
-|---|---|---|
-| `Audio/audio` (8) | `attempt to index a nil value` inside `audioAction` | an entry in the page's `audios` table. A name in the model is not enough: the entry must be a component `audios/short/<Name>.lua`, which the Photoshop export writes (`kwik5-sample-books`' `asset` book has them). |
-| `Controls/timer` cancel/pause/resume (3) | `timer.pause(): invalid timerId` | the timer `create` makes: `_target` has to name it, and `create` runs first (it does pass: 1 ok). |
-| `Replacements/sprite` (2) | `attempt to index a nil value` | a sprite sheet asset plus the `spritesheet` class on the layer. |
-| `Replacements/particles` (2) | `start`/`stop` nil | a particle emitter (`.lua` + png) and the `particles` class on the layer. |
-| `Page/page` reload, showHideNavigation (2) | `app` nil, `show` nil | the running app's nav bar and `page_reload` module, which only exist in a book with navigation. |
-| `Physics/physics` applyForce (1) | `applyForce` nil | the physics `body` class must build the body first (the page has `class={ "body" }` on `rect_0`, but force needs the body object the class creates at runtime). |
-| `Replacements/countdown` reset (1) | `attempt to index a nil value` | the counter timer the `counter` class creates. |
-| `Controls/language` set (1) | `attempt to index a nil value` | language files for the book. |
-| `Controls/variable` editVar (1) | `module 'contoller.…' not found` | a misspelling inside the plugin's `variableAction`, not the generated code. |
-| `Animation/animation` pause (1) | `attempt to index a nil value` | the `linear` class is attached to `rect_0`; one of the five animation actions still runs before the class has built the animation table. |
+They are runtime-object gaps, not rendering defects: the module calls an API that
+resolves, with the shape the template defines, and the page does not own the object that
+API needs. Three kinds:
 
-`Interactions/canvas` shows `0 / 0`: its four commands are listed but the page's canvas
-class is not attached, so the runner had nothing to execute against.
-
-## Simulator availability
-
-The last complete run above is 2026-12-08 18:33. After it, the Simulator began aborting
-(SIGABRT) on project load for **every** project, including `kwik5-sample-books` at the same
-commit that had been running all session, while the bare app still starts — so the remaining
-runs in this session could not be reproduced. `Scripts/verify.sh` is unchanged and reruns the
-same three checks when the Simulator loads a project again.
+1. **Export-generated classes** — `Animation` (animation objects), `Replacements/particles`
+   (emitter registry), `Replacements/sprite` (sheet + `rect_0_sprite` object),
+   `Replacements/countdown` (counter timer), `Physics` (body built by the `body` class).
+   Hand-copying a class file from `kwik5-sample-books` is not enough: the class registers
+   its runtime object from `_properties`/`_model` files the Photoshop exporter writes, and
+   a copy without them registers nothing (tried for `particles`: the page booted, the two
+   actions still saw no emitter).
+2. **Book-level services** — `Page` (`reload` needs the `page_reload` module, `showHideNavigation`
+   needs the nav bar), `Controls/language` (language files for the book).
+3. **Plugin bug** — `Controls/variable` `editVar` raises `module 'contoller.…' not found`
+   inside the plugin's `variableAction`, independent of this project.

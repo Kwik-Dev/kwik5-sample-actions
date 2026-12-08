@@ -9,7 +9,7 @@ local scene = require('controller.scene').new(sceneName, {
       variables = { },
       page = { }
     },
-    commands = { "cancel", "create", "pause", "resume" },
+    commands = { "create", "pause", "resume", "cancel" },
     onInit = function(scene) print("onInit") end
 })
 --

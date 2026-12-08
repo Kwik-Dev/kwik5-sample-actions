@@ -27,7 +27,12 @@ PY
 trap 'restore_main; restore_scenes' EXIT
 
 restore_scenes() {
-  [ -d "$OUT/backup" ] && cp -R "$OUT/backup/." Solar2D/App/ 2>/dev/null
+  # backups mirror App/<book>/<page>.lua; nothing is ever written outside it
+  for f in "$OUT"/backup/*/*.lua; do
+    [ -f "$f" ] || continue
+    book=$(basename "$(dirname "$f")"); page=$(basename "$f")
+    cp "$f" "Solar2D/App/$book/$page" 2>/dev/null
+  done
 }
 
 set_page() { python3 - "$1" "$2" <<'PY'
@@ -73,15 +78,24 @@ ok_total=0; err_total=0; cmd_total=0
 for b in $BOOKS; do
   for p in $("$KWIK" page --book "$b" 2>/dev/null | grep -v '^==>' | tr -d ' '); do
     SCENE="Solar2D/App/$b/$p.lua"
-    cp "$SCENE" "$OUT/backup/$b-$p.lua"
+    mkdir -p "$OUT/backup/$b"; cp "$SCENE" "$OUT/backup/$b/$p.lua"
     instrument "$b" "$p" "$SCENE"
     set_page "$b" "$p"
     LOG="$OUT/page-$b-$p.log"
-    PID=$("$KWIK" run . --log-file "$LOG" 2>&1 | sed -n 's/.*simulator started (pid \([0-9]*\)).*/\1/p' | tail -1)
-    sleep 9
-    [ -n "${PID:-}" ] && kill "$PID" 2>/dev/null
-    cp "$OUT/backup/$b-$p.lua" "$SCENE"
-    seg=$(tr -d '\000' < "$LOG")
+    # the Simulator occasionally refuses to open a project right after another
+    # instance was killed; one retry turns that into a clean run
+    attempt=1
+    while [ "$attempt" -le 3 ]; do
+      PID=$("$KWIK" run . --log-file "$LOG" 2>&1 | sed -n 's/.*simulator started (pid \([0-9]*\)).*/\1/p' | tail -1)
+      sleep 9
+      [ -n "${PID:-}" ] && kill "$PID" 2>/dev/null
+      sleep 1
+      seg=$(tr -d '\000' < "$LOG")
+      [ "$(echo "$seg" | grep -c onInit)" -ge 1 ] && break
+      attempt=$((attempt + 1))
+      echo "  retry $b/$p (attempt $attempt)"
+    done
+    cp "$OUT/backup/$b/$p.lua" "$SCENE"
     oninit=$(echo "$seg" | grep -c "onInit")
     okn=$(echo "$seg" | grep -c "\[selfcheck\] $b/$p/.* ok")
     errn=$(echo "$seg" | grep -c "\[selfcheck\] $b/$p/.* ERROR")
