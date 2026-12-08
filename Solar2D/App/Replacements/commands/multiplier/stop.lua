@@ -83,7 +83,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"multiplier.stop","params":{"_target":"rect_0","target":"rect_0"}}],"name":"stop"}
+{"actions":[{"command":"multiplier.stop","params":{"_target":"","target":"rect_0"}}],"name":"stop"}
 ]]
 --
 return ActionCommand

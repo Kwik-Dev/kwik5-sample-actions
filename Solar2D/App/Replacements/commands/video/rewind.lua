@@ -89,7 +89,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"video.rewind","params":{"_target":"rect_0","target":"rect_0"}}],"name":"rewind"}
+{"actions":[{"command":"video.rewind","params":{"_target":"","target":"rect_0"}}],"name":"rewind"}
 ]]
 --
 return ActionCommand

@@ -9,7 +9,8 @@ The catalogue is generated from **`kwik5-plugin/resources/template/commands/mode
 actions each page holds and what their default parameters are). That file is the source
 of truth: if it gains a command, this project is out of date.
 
-- **9 books**, **23 pages**, **74 actions**.
+- **9 books**, **23 pages**, **74 actions** — `kwik book` reports exactly 9. The
+  verification harness lives outside the catalogue, in `Solar2D/selfcheck/runner.lua`.
 - Book names are the model's category names (`Animation`, `Audio`, `Controls`, `Interactions`,
   `Replacements`, ...); page names are the `commandClass` string, unchanged.
 - Every action lives at `Solar2D/App/<book>/commands/<page>/<command>.lua`, with its

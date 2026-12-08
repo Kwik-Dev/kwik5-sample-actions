@@ -23,7 +23,7 @@ function ActionCommand:new()
     
       
       
-        obj = UI.animations["rect_0_linear"]
+        obj = UI.animations["rect_0"]
         AC.Animation:resume(obj)
       
       
@@ -82,7 +82,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"animation.resume","params":{"_target":"rect_0_linear","target":"rect_0_linear"}}],"name":"resume"}
+{"actions":[{"command":"animation.resume","params":{"_target":"","target":"rect_0"}}],"name":"resume"}
 ]]
 --
 return ActionCommand

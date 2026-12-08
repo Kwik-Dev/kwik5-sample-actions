@@ -1,1 +1,1 @@
-{"actions":[{"command":"animation.resume","params":{"_target":"rect_0_linear","target":"rect_0_linear"}}],"name":"resume"}
+{"actions":[{"command":"animation.resume","params":{"_target":"","target":"rect_0"}}],"name":"resume"}

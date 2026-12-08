@@ -33,8 +33,7 @@ function ActionCommand:new()
     
       
       -- Countdown: play
-      obj = UI.timers["rect_0__counter"] -- Countdown: reset
-      AC.Countdown:reset(obj)
+      AC.Countdown:reset(UI, "rect_0")
       
       
       
@@ -81,7 +80,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"countdown.reset","params":{"_target":"rect_0","target":"rect_0"}}],"name":"reset"}
+{"actions":[{"command":"countdown.reset","params":{"_target":"","target":"rect_0"}}],"name":"reset"}
 ]]
 --
 return ActionCommand

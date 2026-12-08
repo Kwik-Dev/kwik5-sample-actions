@@ -89,7 +89,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"video.pause","params":{"_target":"rect_0","target":"rect_0"}}],"name":"pause"}
+{"actions":[{"command":"video.pause","params":{"_target":"","target":"rect_0"}}],"name":"pause"}
 ]]
 --
 return ActionCommand

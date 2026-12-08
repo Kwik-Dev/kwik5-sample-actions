@@ -1,1 +1,1 @@
-{"actions":[{"command":"animation.play","params":{"_target":"rect_0_linear","target":"rect_0_linear"}}],"name":"play"}
+{"actions":[{"command":"animation.play","params":{"_target":"","target":"rect_0"}}],"name":"play"}

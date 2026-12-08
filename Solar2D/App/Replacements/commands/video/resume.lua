@@ -71,7 +71,7 @@ function ActionCommand:new()
 
       
       -- Video: resume
-      obj = UI.videos[""]
+      obj = UI.videos["rect_0"]
       AC.Video:play(obj) -- the class has no resume; play() resumes
       
 
@@ -89,7 +89,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"video.resume","params":{"_target":"rect_0"}}],"name":"resume"}
+{"actions":[{"command":"video.resume","params":{"_target":"","target":"rect_0"}}],"name":"resume"}
 ]]
 --
 return ActionCommand

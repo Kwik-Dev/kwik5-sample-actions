@@ -26,7 +26,8 @@ authoritative check is the runtime one below.
 `Solar2D/selfcheck/runner.lua` reads each rendered module, takes the plugin's real AC
 table from `getmetatable(command).__index`, and asserts
 `type(AC[class][method]) == "function"` for every `AC.<Class>:<method>` the module names,
-then executes the command.
+then executes the command. It runs inside the page (see §3), so it is not a separate book:
+`kwik book` lists the 9 catalogue books only.
 
 ```
 [selfcheck] api checked=65 missing=0
@@ -37,7 +38,8 @@ That check found the two defects the static one missed; both are fixed
 
 ## 3. Per page — boot plus in-page execution
 
-`Scripts/verify.sh` instruments one page's `onInit` to run that page's own commands in
+`Scripts/verify.sh` instruments one page's `onInit` (via
+`require("selfcheck.runner").runPage(scene, book, page)`) to run that page's own commands in
 that page's runtime (real `sceneGroup`, `animations`, `audios`, `timers`, `layers`),
 boots it in the Simulator, restores the scene, and records the result. Last complete run
 (2026-12-08, 23 pages):

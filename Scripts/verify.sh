@@ -64,7 +64,7 @@ REPORT="$OUT/report.md"
   echo
   echo "## 2. Each page, booted with its own commands executed in that page's runtime"
   echo
-  echo "| book | page | in page | commands ok | commands error |"
+  echo "| book | page | booted | commands ok | commands error |"
   echo "|---|---|---|---|---|"
 } > "$REPORT"
 
@@ -89,6 +89,7 @@ for b in $BOOKS; do
     echo "| $b | $p | $([ "$oninit" -ge 1 ] && echo yes || echo NO) | $okn | $errn |" >> "$REPORT"
     echo "page $b/$p boot=$oninit ok=$okn err=$errn"
     echo "$seg" | grep "\[selfcheck\] $b/$p/" | sed 's/.*selfcheck\] //' >> "$OUT/commands.log"
+    echo "$seg" | grep "\[selfcheck\] api MISSING" | sed 's/.*selfcheck\] //' >> "$OUT/api-missing.log"
   done
 done
 

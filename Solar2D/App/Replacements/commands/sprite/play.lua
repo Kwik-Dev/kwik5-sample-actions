@@ -81,7 +81,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"sprite.play","params":{"_target":"rect_0","sequence":"","target":"rect_0"}}],"name":"play"}
+{"actions":[{"command":"sprite.play","params":{"_target":"","sequence":"","target":"rect_0"}}],"name":"play"}
 ]]
 --
 return ActionCommand

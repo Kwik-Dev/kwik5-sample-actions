@@ -85,7 +85,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"timer.resume","params":{"_target":"rect_0","target":"rect_0"}}],"name":"resume"}
+{"actions":[{"command":"timer.resume","params":{"_target":"","target":"rect_0"}}],"name":"resume"}
 ]]
 --
 return ActionCommand

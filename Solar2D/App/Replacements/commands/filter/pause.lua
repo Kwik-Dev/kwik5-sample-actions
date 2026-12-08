@@ -85,7 +85,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"filter.pause","params":{"_target":"rect_0","target":"rect_0"}}],"name":"pause"}
+{"actions":[{"command":"filter.pause","params":{"_target":"","target":"rect_0"}}],"name":"pause"}
 ]]
 --
 return ActionCommand
