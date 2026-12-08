@@ -1,1 +1,1 @@
-{"actions":[{"command":"audio.muteUnmute","params":{}}],"name":"muteUnmute"}
+{"actions":[{"command":"audio.muteUnmute","params":{"always":true}}],"name":"muteUnmute"}

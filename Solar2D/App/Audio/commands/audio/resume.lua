@@ -31,7 +31,7 @@ function ActionCommand:new()
       
       
       obj = UI.audios["rect_0"]
-      AC.Audio:rewind(obj)
+      AC.Audio:resume(obj)
       
       
       

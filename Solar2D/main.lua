@@ -1,5 +1,5 @@
 local env = require("env")
-env.book   = "Anim"
+env.book   = "Animation"
 env.page = "animation"
 env.lang   = ""
 --

@@ -26,6 +26,8 @@ function ActionCommand:new()
       
      
       
+        AC.Audio:muteUnmute()
+      
       
       
       
@@ -85,7 +87,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.muteUnmute","params":{}}],"name":"muteUnmute"}
+{"actions":[{"command":"audio.muteUnmute","params":{"always":true}}],"name":"muteUnmute"}
 ]]
 --
 return ActionCommand

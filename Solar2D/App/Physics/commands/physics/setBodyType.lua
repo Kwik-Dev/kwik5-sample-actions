@@ -54,6 +54,10 @@ function ActionCommand:new()
       
 
       
+      -- Physics: bodyType
+      obj = UI.sceneGroup["rect_0"]
+      AC.Physics:setBodyType(obj, 0)
+      
 
       
     
@@ -79,7 +83,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"physics.setBodyType","params":{"_target":"rect_0","target":"rect_0","type":""}}],"name":"setBodyType"}
+{"actions":[{"command":"physics.setBodyType","params":{"_target":"rect_0","target":"rect_0","type":0}}],"name":"setBodyType"}
 ]]
 --
 return ActionCommand

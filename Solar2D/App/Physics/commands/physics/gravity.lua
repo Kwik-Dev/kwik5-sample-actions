@@ -57,6 +57,8 @@ function ActionCommand:new()
 
       
       -- Physics: gravity
+      obj = UI.sceneGroup["rect_0"]
+      AC.Physics:setGravity(obj, 0, 0)
       
     
 

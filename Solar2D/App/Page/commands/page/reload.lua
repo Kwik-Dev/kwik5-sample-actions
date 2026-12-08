@@ -53,6 +53,7 @@ function ActionCommand:new()
       
       
       -- Page: reload
+      AC.Page:reloadPage(true)
       
     
 

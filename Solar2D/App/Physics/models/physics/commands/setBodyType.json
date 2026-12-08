@@ -1,1 +1,1 @@
-{"actions":[{"command":"physics.setBodyType","params":{"_target":"rect_0","target":"rect_0","type":""}}],"name":"setBodyType"}
+{"actions":[{"command":"physics.setBodyType","params":{"_target":"rect_0","target":"rect_0","type":0}}],"name":"setBodyType"}

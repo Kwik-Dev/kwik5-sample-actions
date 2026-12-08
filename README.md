@@ -10,8 +10,8 @@ actions each page holds and what their default parameters are). That file is the
 of truth: if it gains a command, this project is out of date.
 
 - **9 books**, **23 pages**, **74 actions**.
-- Book names are short (`Anim`, `Ctrl`, `Int-button`, `Repl`); page names are the
-  `commandClass` string, unchanged.
+- Book names are the model's category names (`Animation`, `Audio`, `Controls`, `Interactions`,
+  `Replacements`, ...); page names are the `commandClass` string, unchanged.
 - Every action lives at `Solar2D/App/<book>/commands/<page>/<command>.lua`, with its
   parameters mirrored in `Solar2D/App/<book>/models/<page>/commands/<command>.json`
   (that is what the editor reads).
@@ -30,28 +30,28 @@ project exports them.
 
 | book | page (= commandClass) | donor page | actions |
 |---|---|---|---|
-| `Anim` | `animation` | `animation/linear` | `pause`, `play`, `playRandom`, `playSequential`, `resume` |
+| `Animation` | `animation` | `animation/linear` | `pause`, `play`, `playRandom`, `playSequential`, `resume` |
 | `Audio` | `audio` | `asset/audio` | `fade`, `fadeOut`, `muteUnmute`, `pause`, `play`, `record`, `resume`, `rewind`, `setMasterVolume`, `setVolume`, `stop` |
 | `Img` | `image` | `shape/image` | `edit` |
 | `Layer` | `layer` | `layer/lang` | `frontBack`, `showHide` |
 | `Page` | `page` | `book/landscape` | `autoPlay`, `gotoPage`, `reload`, `showHideNavigation` |
-| `Ctrl` | `action` | `animation/linear` | `play`, `playRandom`, `playSequential` |
-| `Ctrl` | `condition` | `book/landscape` | `__if`, `__if_`, `_else`, `_elseif`, `_elseif_`, `_end` |
-| `Ctrl` | `loop` | `page/timer` | `_for_next`, `_for_pairs`, `_repeat`, `_until`, `_while` |
-| `Ctrl` | `externalcode` | `layer/addCode` | `code` |
-| `Ctrl` | `language` | `layer/lang` | `set` |
-| `Ctrl` | `timer` | `page/timer` | `cancel`, `create`, `pause`, `resume` |
-| `Ctrl` | `variable` | `page/variable` | `editVar`, `restartTrackVars` |
-| `Int-button` | `button` | `interaction/button` | `onOff` |
-| `Int-button` | `canvas` | `interaction/canvas` | `brush`, `erase`, `redo`, `undo` |
-| `Int-button` | `screenshot` | `interaction/canvas` | `take` |
-| `Repl` | `countdown` | `replacement/counter` | `play`, `reset`, `stop` |
-| `Repl` | `filter` | `animation/filter` | `cancel`, `pause`, `play`, `resume` |
-| `Repl` | `multiplier` | `replacement/multiplier` | `play`, `stop` |
-| `Repl` | `particles` | `replacement/particles` | `play`, `stop` |
-| `Repl` | `sprite` | `replacement/sprite` | `pause`, `play` |
-| `Repl` | `video` | `replacement/video` | `muteUnmute`, `pause`, `play`, `resume`, `rewind`, `seek` |
-| `Repl` | `web` | `replacement/web` | `goto` |
+| `Controls` | `action` | `animation/linear` | `play`, `playRandom`, `playSequential` |
+| `Controls` | `condition` | `book/landscape` | `__if`, `__if_`, `_else`, `_elseif`, `_elseif_`, `_end` |
+| `Controls` | `loop` | `page/timer` | `_for_next`, `_for_pairs`, `_repeat`, `_until`, `_while` |
+| `Controls` | `externalcode` | `layer/addCode` | `code` |
+| `Controls` | `language` | `layer/lang` | `set` |
+| `Controls` | `timer` | `page/timer` | `cancel`, `create`, `pause`, `resume` |
+| `Controls` | `variable` | `page/variable` | `editVar`, `restartTrackVars` |
+| `Interactions` | `button` | `interaction/button` | `onOff` |
+| `Interactions` | `canvas` | `interaction/canvas` | `brush`, `erase`, `redo`, `undo` |
+| `Interactions` | `screenshot` | `interaction/canvas` | `take` |
+| `Replacements` | `countdown` | `replacement/counter` | `play`, `reset`, `stop` |
+| `Replacements` | `filter` | `animation/filter` | `cancel`, `pause`, `play`, `resume` |
+| `Replacements` | `multiplier` | `replacement/multiplier` | `play`, `stop` |
+| `Replacements` | `particles` | `replacement/particles` | `play`, `stop` |
+| `Replacements` | `sprite` | `replacement/sprite` | `pause`, `play` |
+| `Replacements` | `video` | `replacement/video` | `muteUnmute`, `pause`, `play`, `resume`, `rewind`, `seek` |
+| `Replacements` | `web` | `replacement/web` | `goto` |
 | `Physics` | `physics` | `physics/basic` | `applyForce`, `gravity`, `setBodyType` |
 
 Commands and pages checked against `M.commands` with zero mismatches (23/23 pages, 74/74
@@ -69,10 +69,10 @@ These actions exist with their default parameters but need an asset before they 
 something visible:
 
 - `Audio/audio` — every audio action wants an entry in the page's `audios` table.
-- `Repl/sprite` — `sprite.play` wants a `sequence`.
-- `Repl/video` — every video action wants a video layer.
-- `Repl/web` — `web.goto` wants a `url`.
-- `Repl/particles` — `particles.play` wants an emitter on the layer.
+- `Replacements/sprite` — `sprite.play` wants a `sequence`.
+- `Replacements/video` — every video action wants a video layer.
+- `Replacements/web` — `web.goto` wants a `url`.
+- `Replacements/particles` — `particles.play` wants an emitter on the layer.
 - `Img/image` — `image.edit` edits the layer's image; `title2.png` was copied to
   `Solar2D/App/Img/assets/images/image/` so the page has one.
 
