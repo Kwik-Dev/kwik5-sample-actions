@@ -15,8 +15,14 @@ of truth: if it gains a command, this project is out of date.
 - Every action lives at `Solar2D/App/<book>/commands/<page>/<command>.lua`, with its
   parameters mirrored in `Solar2D/App/<book>/models/<page>/commands/<command>.json`
   (that is what the editor reads).
-- Parameters are `model.lua`'s defaults, except `_target`, which points at a layer that
-  actually exists on the page (a default `""` target cannot run). Pages whose commands
+- Parameters are `model.lua`'s values, with four documented deviations, because the
+  renderer substitutes them into Lua source verbatim:
+  `_target` becomes `target` (the template reads `{{target}}`, and sending both leaves it
+  empty) and points at a layer/object that exists on the page; a placeholder used
+  unquoted gets `0`/`false` instead of `""`; placeholders the template has but model.lua
+  does not are filled the same way; and `condition`/`loop` commands carry the extra keys
+  their closing-fragment list needs. `docs/verification.md` §"What the 22 errors are"
+  lists what each remaining action needs. Pages whose commands
   need a real asset (audio file, sprite sheet, video, url) keep the default and are
   marked below.
 

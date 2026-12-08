@@ -90,3 +90,11 @@ the right shape, and the page does not own the object that API needs:
 
 `Interactions/canvas` shows `0 / 0`: its four commands are listed but the page's canvas
 class is not attached, so the runner had nothing to execute against.
+
+## Simulator availability
+
+The last complete run above is 2026-12-08 18:33. After it, the Simulator began aborting
+(SIGABRT) on project load for **every** project, including `kwik5-sample-books` at the same
+commit that had been running all session, while the bare app still starts — so the remaining
+runs in this session could not be reproduced. `Scripts/verify.sh` is unchanged and reruns the
+same three checks when the Simulator loads a project again.
