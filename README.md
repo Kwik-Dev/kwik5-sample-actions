@@ -128,10 +128,30 @@ The renderer substitutes params **verbatim**, so the values have to be compilabl
 
 ## Verified
 
-Each of the 23 pages was booted in the Simulator (`env.book`/`env.page` pointed at it,
-`kwik run .`), checking the log segment for that launch: every page reached `onInit` with
-**0 runtime errors**. All 74 command modules also compile (`lua -e "assert(loadfile(…))"`),
-`kwik asset check` exits 0, and the book/page/command listings match `M.commands` exactly.
+`Scripts/verify.sh` runs three checks and writes `.kwik/verification/report.md`:
+
+1. **Static (`Scripts/check_api.py`)** — every one of the 74 modules renders code (no
+   empty `execute` body) and every `AC.<Class>:<method>` it emits names a class the
+   plugin's `actionCommand` proxy exposes and a method that exists in that class'
+   compiled module: **74 checked, 0 bad calls, 0 empty bodies**.
+2. **Boot** — each of the 23 pages is opened in the Simulator on its own: **23/23
+   reached `onInit` with 0 runtime errors**.
+3. **Execution (`Scripts/selfcheck.sh`)** — `Solar2D/selfcheck/runner.lua` requires every
+   command module and calls `execute` once with a permissive stub UI (any field yields a
+   stub, any call succeeds; timers are real): **74/74 executed, 35 complete cleanly**.
+
+The other 39 stop inside the plugin's action layer, not in the generated code: the stub
+is not a real audio handle, particle emitter, sprite sheet, video, physics body or
+`UI.timers` entry, so `AC.Audio:pause`, `AC.Particle:playParticle`, `AC.Sprite:*`,
+`AC.Video:*`, `AC.Filter:*`, `AC.Physics:*`, `AC.Layer:*`, `AC.Image:edit`,
+`AC.Button:enableDisableButton`, `AC.Timer:*`, `AC.Language:setLanguage`,
+`AC.Canvas:*` and `AC.Countdown:reset` raise inside the bytecode. That is the same list
+as "what is not wired" above — they need a real object or asset, which is what a page
+carrying the matching class (or asset) supplies. Read the split as *the command is
+wired correctly and the runtime object is missing*, not as a working demo of each action.
+
+Boot checks are per page, not per command: a page loads every one of its command modules,
+which is what caught the original `mustache`/syntax defects.
 
 ## Run it
 
