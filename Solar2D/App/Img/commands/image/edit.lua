@@ -79,7 +79,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"image.edit","params":{"_target":"rect_0","height":0,"rotation":0,"target":"rect_0","width":0,"x":0,"xScale":0,"y":0,"yScale":0}}],"name":"edit"}
+{"actions":[{"command":"image.edit","params":{"_target":"","height":0,"rotation":0,"target":"rect_0","width":0,"x":0,"xScale":0,"y":0,"yScale":0}}],"name":"edit"}
 ]]
 --
 return ActionCommand

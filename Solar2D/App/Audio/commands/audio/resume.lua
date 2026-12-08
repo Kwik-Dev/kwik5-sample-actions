@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.resume","params":{"_target":"rect_0","target":"rect_0"}}],"name":"resume"}
+{"actions":[{"command":"audio.resume","params":{"_target":"","target":"rect_0"}}],"name":"resume"}
 ]]
 --
 return ActionCommand

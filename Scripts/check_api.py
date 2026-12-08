@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Every generated ActionCommand must call an API the plugin actually has.
+"""Static sanity of the generated ActionCommands.
 
 For each App/<book>/commands/<page>/<cmd>.lua:
-  * it must render something (a module with an empty execute body is a no-op),
-  * every AC.<Class>:<method> must name a class the plugin's actionCommand
-    proxy exposes and a method that exists in that class' compiled module.
+  * it must render something -- a module whose execute body is empty is a no-op,
+  * every AC.<Class> it names must be a class the plugin's actionCommand proxy
+    exposes (the bytecode's own class list).
 
-Exit 0 only when both hold.  Compares against lua_modules/kwiksher, so it also
-catches a plugin version that renames something.
+Method existence is NOT checked here: `strings` on the compiled modules cannot
+tell a method definition from an identifier mentioned inside another one, and it
+reported zero missing for two methods that do not exist. The authoritative check
+is the runtime one in Solar2D/selfcheck/runner.lua (`getmetatable(command).__index`
+is the plugin's real AC table; it asserts type(AC[class][method]) == "function").
 """
 import pathlib, re, subprocess, sys
 
@@ -43,16 +46,14 @@ def main():
         text = f.read_text()
         body = text.split("ActionCommand.model")[0]
         calls = re.findall(r"AC\.([A-Za-z]+)[:.](\w+)", body)
-        for cls, meth in calls:
+        for cls, _ in calls:
             if cls not in known:
                 bad.append((f, f"AC.{cls} does not exist in the plugin"))
-            elif meth not in known[cls]:
-                bad.append((f, f"AC.{cls}:{meth} is not a method of {cls}{'Action'}"))
         if not calls and not CODE.search(body):
             empty.append(f)
 
     print(f"modules checked: {len(modules)}")
-    print(f"calls naming a missing class/method: {len(bad)}")
+    print(f"calls naming a class the plugin does not have: {len(bad)}")
     for f, why in bad:
         print(f"  {f.relative_to(APP)}: {why}")
     print(f"modules that render no code: {len(empty)}")

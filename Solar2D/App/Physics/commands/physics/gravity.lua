@@ -58,7 +58,7 @@ function ActionCommand:new()
       
       -- Physics: gravity
       obj = UI.sceneGroup["rect_0"]
-      AC.Physics:setGravity(obj, 0, 0)
+      AC.Physics:gravity(0, 0)
       
     
 
@@ -83,7 +83,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"physics.gravity","params":{"_target":"rect_0","target":"rect_0","xg":0,"yg":0}}],"name":"gravity"}
+{"actions":[{"command":"physics.gravity","params":{"_target":"","target":"rect_0","xg":0,"yg":0}}],"name":"gravity"}
 ]]
 --
 return ActionCommand

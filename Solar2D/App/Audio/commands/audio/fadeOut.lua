@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.fadeOut","params":{"_target":"rect_0","duration":0,"target":"rect_0"}}],"name":"fadeOut"}
+{"actions":[{"command":"audio.fadeOut","params":{"_target":"","duration":0,"target":"rect_0"}}],"name":"fadeOut"}
 ]]
 --
 return ActionCommand

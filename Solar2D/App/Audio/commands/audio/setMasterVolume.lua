@@ -32,7 +32,7 @@ function ActionCommand:new()
       
       
       
-      obj = UI.audios["rect_0"]
+      obj = UI.audios[""]
       AC.Audio:setMasterVolume(0)
       
       
@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.setMasterVolume","params":{"_target":"rect_0","target":"rect_0","volume":0}}],"name":"setMasterVolume"}
+{"actions":[{"command":"audio.setMasterVolume","params":{"target":"","volume":0}}],"name":"setMasterVolume"}
 ]]
 --
 return ActionCommand

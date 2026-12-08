@@ -80,7 +80,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"layer.showHide","params":{"_target":"rect_0","delay":0,"hide":true,"target":"rect_0","time":0,"toggle":true}}],"name":"showHide"}
+{"actions":[{"command":"layer.showHide","params":{"_target":"","delay":0,"hide":true,"target":"rect_0","time":0,"toggle":true}}],"name":"showHide"}
 ]]
 --
 return ActionCommand

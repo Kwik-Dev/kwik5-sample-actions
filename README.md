@@ -128,30 +128,22 @@ The renderer substitutes params **verbatim**, so the values have to be compilabl
 
 ## Verified
 
-`Scripts/verify.sh` runs three checks and writes `.kwik/verification/report.md`:
+`Scripts/verify.sh` (needs the Simulator) runs three checks and writes
+`.kwik/verification/report.md`; `Scripts/check_api.py` runs without one.
 
-1. **Static (`Scripts/check_api.py`)** — every one of the 74 modules renders code (no
-   empty `execute` body) and every `AC.<Class>:<method>` it emits names a class the
-   plugin's `actionCommand` proxy exposes and a method that exists in that class'
-   compiled module: **74 checked, 0 bad calls, 0 empty bodies**.
-2. **Boot** — each of the 23 pages is opened in the Simulator on its own: **23/23
-   reached `onInit` with 0 runtime errors**.
-3. **Execution (`Scripts/selfcheck.sh`)** — `Solar2D/selfcheck/runner.lua` requires every
-   command module and calls `execute` once with a permissive stub UI (any field yields a
-   stub, any call succeeds; timers are real): **74/74 executed, 35 complete cleanly**.
+- **Static, deterministic:** 74 modules checked, 0 render no code, 0 name a class the
+  plugin does not have.
+- **Runtime API:** 65 AC calls resolved against the plugin's real AC table, 0 missing —
+  this is what caught `AC.Physics:setGravity` and `AC.Video:resume`, which a `strings`
+  scan cannot.
+- **Per page:** every page boots, and its commands execute inside that page's own
+  runtime: last complete run **48 ok, 22 error, 70 executed, 23/23 pages booted**.
 
-The other 39 stop inside the plugin's action layer, not in the generated code: the stub
-is not a real audio handle, particle emitter, sprite sheet, video, physics body or
-`UI.timers` entry, so `AC.Audio:pause`, `AC.Particle:playParticle`, `AC.Sprite:*`,
-`AC.Video:*`, `AC.Filter:*`, `AC.Physics:*`, `AC.Layer:*`, `AC.Image:edit`,
-`AC.Button:enableDisableButton`, `AC.Timer:*`, `AC.Language:setLanguage`,
-`AC.Canvas:*` and `AC.Countdown:reset` raise inside the bytecode. That is the same list
-as "what is not wired" above — they need a real object or asset, which is what a page
-carrying the matching class (or asset) supplies. Read the split as *the command is
-wired correctly and the runtime object is missing*, not as a working demo of each action.
-
-Boot checks are per page, not per command: a page loads every one of its command modules,
-which is what caught the original `mustache`/syntax defects.
+[`docs/verification.md`](docs/verification.md) has the per-page table, the 22 errors with
+the exact object each command needs, and why the two API defects were invisible to the
+static check. Read that file before trusting any "all actions work" claim: most of the 22
+need an asset or class that the Photoshop export normally writes, which is why this
+project ships layers but no classes.
 
 ## Run it
 

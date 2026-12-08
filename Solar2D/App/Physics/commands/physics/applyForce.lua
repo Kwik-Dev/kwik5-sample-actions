@@ -83,7 +83,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"physics.applyForce","params":{"_target":"rect_0","target":"rect_0","xForce":0,"yForce":0}}],"name":"applyForce"}
+{"actions":[{"command":"physics.applyForce","params":{"_target":"","target":"rect_0","xForce":0,"yForce":0}}],"name":"applyForce"}
 ]]
 --
 return ActionCommand

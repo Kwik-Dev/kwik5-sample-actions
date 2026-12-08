@@ -83,7 +83,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"physics.setBodyType","params":{"_target":"rect_0","target":"rect_0","type":0}}],"name":"setBodyType"}
+{"actions":[{"command":"physics.setBodyType","params":{"_target":"","target":"rect_0","type":0}}],"name":"setBodyType"}
 ]]
 --
 return ActionCommand

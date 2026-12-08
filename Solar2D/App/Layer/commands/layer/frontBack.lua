@@ -80,7 +80,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"layer.frontBack","params":{"_target":"rect_0","front":true,"target":"rect_0"}}],"name":"frontBack"}
+{"actions":[{"command":"layer.frontBack","params":{"_target":"","front":true,"target":"rect_0"}}],"name":"frontBack"}
 ]]
 --
 return ActionCommand

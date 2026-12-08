@@ -49,7 +49,7 @@ function ActionCommand:new()
     
       
       
-      AC.Page:showHideNavigation(bg);
+      AC.Page:showHideNavigation(0);
       
       
       
@@ -81,7 +81,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"page.showHideNavigation","params":{"_target":"bg","target":"bg"}}],"name":"showHideNavigation"}
+{"actions":[{"command":"page.showHideNavigation","params":{"target":0}}],"name":"showHideNavigation"}
 ]]
 --
 return ActionCommand

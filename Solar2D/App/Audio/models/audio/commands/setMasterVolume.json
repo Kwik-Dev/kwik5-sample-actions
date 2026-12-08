@@ -1,1 +1,1 @@
-{"actions":[{"command":"audio.setMasterVolume","params":{"_target":"rect_0","target":"rect_0","volume":0}}],"name":"setMasterVolume"}
+{"actions":[{"command":"audio.setMasterVolume","params":{"target":"","volume":0}}],"name":"setMasterVolume"}
