@@ -154,12 +154,13 @@ The renderer substitutes params **verbatim**, so the values have to be compilabl
   this is what caught `AC.Physics:setGravity` and `AC.Video:resume`, which a `strings`
   scan cannot.
 - **Per page:** every page is measured with its commands running inside that page's own
-  runtime: **23/23 pages, 74/74 commands accounted for — 54 ok, 16 error, 4 skipped, 0 API
+  runtime: **23/23 pages, 74/74 commands accounted for — 56 ok, 14 error, 4 skipped, 0 API
   calls missing**.
 
-[`docs/verification.md`](docs/verification.md) has the per-page table, the 16 errors with
-the exact object each command needs, the 4 skipped canvas commands, and why the two API
-defects were invisible to the static check. Read that file before trusting any "all actions work" claim: most of the 22
+[`docs/verification.md`](docs/verification.md) has the per-page table, the 14 errors with
+the exact object each command needs, the 4 skipped canvas commands, why the two API
+defects were invisible to the static check, and the recipe that wired `Animation` to its
+class (4/5 pass, `pause` missing on the class's animation object). Read that file before trusting any "all actions work" claim: most of the 22
 need an asset or class that the Photoshop export normally writes, which is why this
 project ships layers but no classes.
 

@@ -22,7 +22,7 @@ function ActionCommand:new()
     
     
       
-        obj = UI.animations["rect_0"]
+        obj = UI.animations["rect_0_linear"]
         AC.Animation:pause(obj)
       
       
@@ -82,7 +82,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"animation.pause","params":{"_target":"","target":"rect_0"}}],"name":"pause"}
+{"actions":[{"command":"animation.pause","params":{"target":"rect_0_linear"}}],"name":"pause"}
 ]]
 --
 return ActionCommand

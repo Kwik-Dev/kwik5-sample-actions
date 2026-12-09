@@ -47,11 +47,11 @@ each page gets up to five launch attempts. `--force` re-runs everything.
 
 Last full run (2026-12-09):
 
-**23/23 pages measured · 74/74 commands accounted for · 54 ok · 16 error · 4 skipped · 0 API calls missing.**
+**23/23 pages measured · 74/74 commands accounted for · 56 ok · 14 error · 4 skipped · 0 API calls missing.**
 
 | book | page | measured | ok | error | skipped |
 |---|---|---|---|---|---|
-| Animation | animation | yes | 2 | 3 | 0 |
+| Animation | animation | yes | 4 | 1 | 0 |
 | Audio | audio | yes | 11 | 0 | 0 |
 | Image | image | yes | 1 | 0 | 0 |
 | Layer | layer | yes | 2 | 0 | 0 |
@@ -79,7 +79,7 @@ Last full run (2026-12-09):
 
 | command(s) | error | needs |
 |---|---|---|
-| `Animation/animation` pause, play, resume | `attempt to index a nil value` | `UI.animations[...]`: the `linear` class builds it from the layer's exporter-written properties. Attaching the sample's `rect_0_linear.lua` alone registers nothing. |
+| `Animation/animation` pause | `attempt to call method 'pause' (a nil value)` | nothing on the page side: the animation object the `linear` class builds answers `play`, `resume`, `playRandom` and `playSequential` (all four pass) but has no `pause`. |
 | `Page/page` reload | `attempt to index global 'app'` | the `page_reload` module the exporter emits for a book with navigation |
 | `Page/page` showHideNavigation | `attempt to call field 'show'` | the book's nav bar object |
 | `Controls/language` set | `module … not found` in `composer` | language files for the book |
@@ -96,3 +96,20 @@ Last full run (2026-12-09):
 without the canvas object the canvas class builds, `AC.Canvas:*` aborts the Simulator
 through the C bridge, so the error escapes `pcall` and takes the page with it. Skipping is
 the only way to keep the run honest; the page itself loads and is listed in the report.
+
+## What actually wires a page to its class (worked once, for Animation)
+
+The animation page is the one where a class genuinely produces its runtime object, and the
+recipe was:
+
+1. copy the **whole** donor layer set, not just one class file —
+   `animation/components/linear/layers/*.lua` → `Animation/components/animation/layers/`;
+2. give the scene the donor's class assignment — `{ rect_0={ class={ "linear" } } }`,
+   `{ ellipse_0={ class={ "linear" } } }` (the class registers
+   `UI.animations[target .. "_" .. class .. suffix]` from its own `M.properties`);
+3. point the actions at that registered name — `rect_0_linear`, not the layer name.
+
+That took the page from 2/5 to 4/5. The remaining command (`pause`) fails inside the
+class's animation object, and the other object-needing pages (particles, sprite, countdown,
+physics, canvas) still lack the model/`_properties` files the exporter writes alongside
+each class, which a donor copy does not carry over.

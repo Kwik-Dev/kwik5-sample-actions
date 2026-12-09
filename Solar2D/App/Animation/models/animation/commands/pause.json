@@ -1,1 +1,1 @@
-{"actions":[{"command":"animation.pause","params":{"_target":"","target":"rect_0"}}],"name":"pause"}
+{"actions":[{"command":"animation.pause","params":{"target":"rect_0_linear"}}],"name":"pause"}
