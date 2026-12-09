@@ -65,6 +65,16 @@ function M.run(UI, wanted)
     end, 1)
 
     timer.performWithDelay(1800, function()
+      local t = ed.viewStore and ed.viewStore.actionCommandPropsTable
+      if t then
+        local props = t.model and t.model.properties
+        print("[propshot] propsTable model.properties=" .. tostring(props and #props))
+        if props then
+          for i = 1, #props do print("[propshot]   prop " .. i .. ": " .. tostring(props[i].name) .. "=" .. tostring(props[i].value)) end
+        end
+        print("[propshot] propsTable objs=" .. tostring(t.objs and #t.objs))
+        print("[propshot] propsTable x=" .. tostring(t.x) .. " y=" .. tostring(t.y))
+      end
       for _, name in ipairs({ "actionCommandTable", "actionCommandPropsTable", "classProps", "actionbox" }) do
         local t = ed[name] or (ed.viewStore and ed.viewStore[name])
         if t then

@@ -160,7 +160,9 @@ The renderer substitutes params **verbatim**, so the values have to be compilabl
 [`docs/verification.md`](docs/verification.md) has the per-page table, the 14 errors with
 the exact object each command needs, the 4 skipped canvas commands, why the two API
 defects were invisible to the static check, and the recipe that wired `Animation` to its
-class (4/5 pass, `pause` missing on the class's animation object). Read that file before trusting any "all actions work" claim: most of the 22
+class (4/5 pass, `pause` missing on the class's animation object), and the same recipe
+tried on `Physics` (body/force classes: page boots, `applyForce` still needs a started
+physics world). Read that file before trusting any "all actions work" claim: most of the 22
 need an asset or class that the Photoshop export normally writes, which is why this
 project ships layers but no classes.
 

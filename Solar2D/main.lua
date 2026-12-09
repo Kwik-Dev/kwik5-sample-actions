@@ -1,6 +1,6 @@
 local env = require("env")
-env.book   = "Controls"
-env.page = "timer"
+env.book   = "Page"
+env.page = "page"
 env.lang   = ""
 --
 env.restore = false

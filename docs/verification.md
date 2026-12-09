@@ -113,3 +113,10 @@ That took the page from 2/5 to 4/5. The remaining command (`pause`) fails inside
 class's animation object, and the other object-needing pages (particles, sprite, countdown,
 physics, canvas) still lack the model/`_properties` files the exporter writes alongside
 each class, which a donor copy does not carry over.
+
+The same recipe was applied to `Physics/physics` (`{ rect_0={ class={ "body","force" } } }`,
+`{ ellipse_0={ class={ "body","collision" } } }`, donor layer set copied): the page still
+boots and `gravity`/`setBodyType` still pass, but `applyForce` keeps failing because
+`AC.Physics:applyForce` needs the physics *body* the class attaches to the display object,
+and that body is only built when the page starts physics — which the donor page does not do
+either.
