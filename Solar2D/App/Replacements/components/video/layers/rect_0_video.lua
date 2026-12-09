@@ -6,7 +6,7 @@ local M = {
     loop     = "true",
     rewind   = "true",
     isLocal  = "true",
-    url      = "videos/kwikplanet.mp4",
+    url      = "videos/myvideo/kwikplanet.mp4",
     autoPlay = "true",
   },
   actions = {

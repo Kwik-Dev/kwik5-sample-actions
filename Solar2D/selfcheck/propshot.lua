@@ -1,6 +1,6 @@
 -- propShot.lua — open one command's props panel in the editor and leave it on screen.
 --
---   require("propshot").run(scene, "autoPlay")
+--   require("selfcheck.propshot").run(scene, "autoPlay")
 --
 -- Call it from a page's onInit (Scripts/propshot.sh does that, then captures the
 -- Simulator window and restores the scene). It uses the same in-process path the

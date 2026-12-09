@@ -191,3 +191,23 @@ not have) and `Interactions/screenshot` drops the `canvas` class it cannot build
 
 Running it twice is safe; it is what makes the class wiring above reproducible rather than a
 series of hand edits.
+
+## Screenshots of an action's props panel
+
+`Solar2D/selfcheck/propshot.lua` is a documentation tool, not part of the catalogue: called
+from a page's `onInit` (`require("selfcheck.propshot").run(scene, "autoPlay")`) it opens the
+action editor with `UI.editor.actionIcon.callBack`, selects the named row and leaves the
+panel on screen, because `kwik editor select` cannot address a command row (see
+kwik5-plugin#45). Capture the Simulator window afterwards; `kwik screenshot` returns a stale
+frame. It sits next to `Solar2D/selfcheck/runner.lua`, the verification harness, and runs
+nothing unless a page asks for it.
+
+`Solar2D/App/page_reload.lua` is a one-screen scene that exists because
+`languageAction.lua:11` reloads with `composer.gotoScene("page_reload")` — a bare scene name.
+It is not a book and carries no page of the catalogue.
+
+## Asset footprint
+
+`Scripts/prune-assets.py` keeps only the assets a book's Lua names (plus their `@2x`/`@4x`
+variants) and drops the rest of what the donor copy brought; it took the tree from about
+160 MB of assets to 19 MB. `kwik asset check` exits 0.
