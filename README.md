@@ -177,3 +177,17 @@ kwik command --book Ctrl --pages loop
 
 The template's own setup notes (Photoshop exporter, first project, simulator skins) are
 kept in [`docs/TEMPLATE-README.md`](docs/TEMPLATE-README.md).
+
+## How the pages are wired
+
+`Scripts/wire-donor-pages.py` copies each page's whole component tree from its donor page in
+`kwik5-sample-books` (layers with their class siblings, plus `groups/ page/ timers/ audios/
+sprites/ variables/`), adopts the donor scene's `layers` and model blocks, keeps this
+project's `commands` list, and rewrites the donor's book name in every copied file
+(`book = "replacement"` → `"Replacements"`, `App.physics.` → `App.Physics.`) so the runtime
+paths resolve. Two exceptions live in the script: `Controls/condition` drops the donor's
+`star`/`hello` layers (their exporter-written properties dereference something this book does
+not have) and `Interactions/screenshot` drops the `canvas` class it cannot build a canvas for.
+
+Running it twice is safe; it is what makes the class wiring above reproducible rather than a
+series of hand edits.

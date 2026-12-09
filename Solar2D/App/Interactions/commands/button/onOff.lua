@@ -26,7 +26,7 @@ function ActionCommand:new()
 
     
       
-       obj = UI.sceneGroup["rect_0"]
+       obj = UI.sceneGroup["kwkwitch"]
        AC.Button:enableDisableButton(obj, true, true ) -- enable, toggle
       
     
@@ -78,7 +78,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"button.onOff","params":{"_target":"","enable":true,"target":"rect_0","toggle":true}}],"name":"onOff"}
+{"actions":[{"command":"button.onOff","params":{"enable":true,"target":"kwkwitch","toggle":true}}],"name":"onOff"}
 ]]
 --
 return ActionCommand

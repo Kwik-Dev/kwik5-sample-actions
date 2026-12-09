@@ -18,7 +18,7 @@ local _layerProps = {
   color    = { 0.8, 0.8, 0.8, 1 },
   shapedWith = "new_rectangle",
   imageFile = "title2.png",
-  imageFolder = "App/Img/assets/images/image/"
+  imageFolder = "App/shape/assets/images/image/"
 }
 --
 function M:init(UI)

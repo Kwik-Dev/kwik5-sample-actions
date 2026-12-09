@@ -1,0 +1,114 @@
+{
+  "canvas": {
+    "width": 1280,
+    "height": 1920
+  },
+  "images": [
+    {
+      "id": 1,
+      "path": "bg.png",
+      "originalPath": "bg.png",
+      "parentPath": "",
+      "x": 640,
+      "y": 960,
+      "width": 1440,
+      "height": 2776,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    {
+      "id": 2,
+      "path": "copyright.png",
+      "originalPath": "copyright.png",
+      "parentPath": "",
+      "x": 67,
+      "y": 67,
+      "width": 134,
+      "height": 134,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    {
+      "id": 3,
+      "path": "GroupA/SubA/Triangle.png",
+      "originalPath": "GroupA/SubA/Triangle.png",
+      "parentPath": "GroupA/SubA",
+      "x": 1193.5,
+      "y": 1818.5,
+      "width": 121,
+      "height": 129,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    {
+      "id": 4,
+      "path": "GroupA/Ellipse.png",
+      "originalPath": "GroupA/Ellipse.png",
+      "parentPath": "GroupA",
+      "x": 1180,
+      "y": 1818.5,
+      "width": 200,
+      "height": 203,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    {
+      "id": 5,
+      "path": "star.png",
+      "originalPath": "star.png",
+      "parentPath": "",
+      "x": 875.5,
+      "y": 1819,
+      "width": 175,
+      "height": 184,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    {
+      "id": 6,
+      "path": "hello.png",
+      "originalPath": "hello.png",
+      "parentPath": "",
+      "x": 646.5,
+      "y": 97,
+      "width": 921,
+      "height": 164,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "imageIds": [
+        3
+      ],
+      "childGroupIds": [],
+      "x": 1193.5,
+      "y": 1818.5,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    },
+    {
+      "id": 2,
+      "imageIds": [
+        4
+      ],
+      "childGroupIds": [
+        1
+      ],
+      "x": 1186.75,
+      "y": 1818.5,
+      "rotation": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    }
+  ]
+}

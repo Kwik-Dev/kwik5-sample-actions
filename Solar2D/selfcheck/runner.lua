@@ -96,6 +96,9 @@ function M.runPage(UI, book, page)
       -- AC.Canvas:* aborts the Simulator through the C bridge when the canvas object is
       -- absent, and the error escapes pcall: the page is lost and nothing is reported.
       -- So these four are reported SKIPPED instead of executed until the object exists.
+      -- AC.Canvas:* aborts the Simulator through the C bridge when the canvas object is
+      -- absent and the error escapes pcall, so the page is lost and nothing is reported.
+      -- Reported SKIPPED until the object exists.
       local missing = (page == "canvas")
         and "the canvas object the canvas class builds" or nil
       local okRun, err

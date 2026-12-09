@@ -252,7 +252,22 @@ M.new = function(_params, naviListener)
     self.timer = timer.performWithDelay( 5000, hideAgain )
   end
 
+  -- pageAction.lua:21-26 calls Navigation.show()/hide() and reads Navigation.isVisible on
+  -- the *module*, so the module has to expose the last instance it built; the instance
+  -- API itself is unchanged.
+  M.instance = instance
+  M.isVisible = instance.isVisible
   return instance
+end
+
+function M.show()
+  if M.instance then M.instance:show() end
+  M.isVisible = true
+end
+
+function M.hide()
+  if M.instance then M.instance:hide() end
+  M.isVisible = false
 end
 
 return M

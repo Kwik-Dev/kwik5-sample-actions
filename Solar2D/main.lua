@@ -1,6 +1,6 @@
 local env = require("env")
-env.book   = "Page"
-env.page = "page"
+env.book   = "Interactions"
+env.page = "screenshot"
 env.lang   = ""
 --
 env.restore = false

@@ -17,14 +17,34 @@ local model = {
         }
       },
     },
+
+
+
+
+
     audios = {
     },
+
+
+
     groups = {
     },
+
+
+
     timers = {  },
+
+
+
     variables = {  },
+
+
+
     joints    = {  },
-    page = {  }
+    page = {  },
+
+
+
   },
   commands = { "play", "reset", "stop" },
   onInit = function(scene) print("onInit") end

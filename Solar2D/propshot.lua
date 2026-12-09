@@ -37,6 +37,7 @@ function M.run(UI, wanted)
     print("[propshot] actionTable rows=" .. tostring(#objs))
     for i = 1, #objs do print("[propshot]   row " .. i .. ": " .. describe(objs[i])) end
 
+    if not wanted then print("[propshot] editor open, no row selected"); return end
     local chosen
     for i = 1, #objs do
       local row = objs[i]
