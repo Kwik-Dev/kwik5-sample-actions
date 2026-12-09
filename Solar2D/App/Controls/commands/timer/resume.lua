@@ -69,7 +69,7 @@ function ActionCommand:new()
 
       
       -- Timer: resume
-      obj = UI.timers["rect_0"]
+      obj = UI.timers["demo"]
       AC.Timer:resume(obj)
       
     
@@ -85,7 +85,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"timer.resume","params":{"_target":"","target":"rect_0"}}],"name":"resume"}
+{"actions":[{"command":"timer.resume","params":{"target":"demo"}}],"name":"resume"}
 ]]
 --
 return ActionCommand

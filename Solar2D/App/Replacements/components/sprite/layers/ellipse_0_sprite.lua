@@ -16,7 +16,7 @@ local M = {
     height             = 50,
     sheetType  = "uniform-sized", -- uniform-sized TexturePacker, Animate
   },
-  book = "replacement",
+  book = "Replacements",
   layerProps = layerProps
 }
 M.sequenceData = {

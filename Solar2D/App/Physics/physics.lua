@@ -7,7 +7,7 @@ local scene = require('controller.scene').new(sceneName, {
       groups = { },
       timers = { },
       variables = { },
-      page = { }
+      page = { "physics" }
     },
     commands = { "applyForce", "gravity", "setBodyType" },
     onInit = function(scene) print("onInit") end

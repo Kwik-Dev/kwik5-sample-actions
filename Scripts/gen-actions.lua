@@ -59,6 +59,7 @@ local donors = {
 local TARGET = {
   animation = "rect_0",
   audio = "Crickets",
+  timer = "demo",
 }
 
 local LAYERS = {

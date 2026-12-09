@@ -63,7 +63,7 @@ function ActionCommand:new()
     
       
       -- Timer: create
-      AC.Timer:create(UI, "", 0, 0, 0, "")
+      AC.Timer:create(UI, "demo", 1000, 0, true, "")
       
 
       
@@ -84,7 +84,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"timer.create","params":{"autoPlay":0,"autoStart":true,"delay":0,"loop":0,"name":"","onComplete":""}}],"name":"create"}
+{"actions":[{"command":"timer.create","params":{"autoPlay":true,"delay":1000,"loop":0,"name":"demo","onComplete":""}}],"name":"create"}
 ]]
 --
 return ActionCommand

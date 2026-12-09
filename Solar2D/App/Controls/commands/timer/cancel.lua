@@ -65,7 +65,7 @@ function ActionCommand:new()
 
       
       -- Timer: cancel
-      obj = UI.timers["rect_0"]
+      obj = UI.timers["demo"]
       AC.Timer:cancel(obj)
       
 
@@ -85,7 +85,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"timer.cancel","params":{"_target":"","target":"rect_0"}}],"name":"cancel"}
+{"actions":[{"command":"timer.cancel","params":{"target":"demo"}}],"name":"cancel"}
 ]]
 --
 return ActionCommand

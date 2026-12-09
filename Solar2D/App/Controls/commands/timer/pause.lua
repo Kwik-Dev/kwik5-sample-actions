@@ -67,7 +67,7 @@ function ActionCommand:new()
 
       
       -- Timer: pause
-      obj = UI.timers["rect_0"]
+      obj = UI.timers["demo"]
       AC.Timer:pause(obj)
       
 
@@ -85,7 +85,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"timer.pause","params":{"_target":"","target":"rect_0"}}],"name":"pause"}
+{"actions":[{"command":"timer.pause","params":{"target":"demo"}}],"name":"pause"}
 ]]
 --
 return ActionCommand
