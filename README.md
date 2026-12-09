@@ -33,7 +33,8 @@ of truth: if it gains a command, this project is out of date.
      statement position, and `canvas.brush` drops `color` because
      `unpack(AC.color(0))` raises inside the plugin.
 
-  `docs/verification.md` maps what each remaining action needs.
+  `docs/verification.md` maps what each remaining action needs; all six plugin defects behind
+the 7 failures are filed upstream as Kwik-Dev/kwik5-plugin#44.
   need a real asset (audio file, sprite sheet, video, url) keep the default and are
   marked below.
 

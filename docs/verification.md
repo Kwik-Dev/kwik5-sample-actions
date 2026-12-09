@@ -86,6 +86,10 @@ Last full run (2026-12-09):
 | `Replacements/countdown` reset | `attempt to index a nil value` | `kwik/commands/kwik/countdownAction.lua:16` builds the module path `"…components…layers,"..target.."_counter"` — a **comma** where a dot belongs |
 | `Replacements/particles` play, stop | `attempt to call method 'start'` | `particleAction.lua` calls `obj:start()`, and `kwik/components/kwik/layer_particles.lua` creates the emitter (`display.newEmitter`) and inserts it into the scene group without registering it under any name, so the template's `UI.sceneGroup["<target>"]` can never be the emitter |
 
+All six defects are filed upstream with the reproduction: **Kwik-Dev/kwik5-plugin#44**. None
+of them can be fixed from this repository — the project runs the *installed* plugin release
+(`Solar2D/lua_modules/kwiksher`, bytecode), not the plugin source tree.
+
 ### The 4 skipped
 
 `Interactions/canvas` brush/erase/redo/undo: `AC.Canvas:*` aborts the Simulator through the C
