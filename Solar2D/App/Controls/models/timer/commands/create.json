@@ -1,1 +1,1 @@
-{"actions":[{"command":"timer.create","params":{"autoPlay":true,"delay":1000,"loop":0,"name":"demo","onComplete":""}}],"name":"create"}
+{"actions":[{"command":"timer.create","params":{"autoPlay":true,"delay":0,"loop":0,"name":"demo","onComplete":""}}],"name":"create"}

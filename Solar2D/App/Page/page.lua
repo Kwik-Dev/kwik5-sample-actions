@@ -57,7 +57,7 @@ local scene = require('controller.scene').new(sceneName, {
 
     },
     commands = { "autoPlay", "gotoPage", "reload", "showHideNavigation" },
-    onInit = function(scene) print("onInit") require("propshot").run(scene, "autoPlay") end
+    onInit = function(scene) print("onInit") end
 })
 --
 return scene

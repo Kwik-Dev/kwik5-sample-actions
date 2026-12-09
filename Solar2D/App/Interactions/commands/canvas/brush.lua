@@ -30,8 +30,14 @@ function ActionCommand:new()
         
         obj = UI.sceneGroup[UI.canvas]
         
+         -- canvasAction.lua:15 `M:brushColor(canvas, r, g, b, a)` takes four numbers,
+         -- so the colour is a table in the model and is unpacked here. The patch
+         -- this replaces dropped the call entirely: the line it removed went
+         -- through a colour helper that does not exist anywhere in the tree.
+         AC.Canvas:brushColor(obj, unpack({1, 1, 1, 1}))
         
-        AC.Canvas:brushSize(obj, 0  )
+        
+        AC.Canvas:brushSize(obj, 4)
         
         
         
@@ -84,7 +90,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"canvas.brush","params":{"size":0}}],"name":"brush"}
+{"actions":[{"command":"canvas.brush","params":{"color":"{1, 1, 1, 1}","size":4}}],"name":"brush"}
 ]]
 --
 return ActionCommand

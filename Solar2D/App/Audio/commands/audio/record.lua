@@ -25,7 +25,7 @@ function ActionCommand:new()
     
       
         obj = UI.audios[""]
-        AC.Audio:record(UI, 0, "", 0, 0, 0, "")
+        AC.Audio:record(UI, 0, "", 1, false, 1, "")
       
      
       
@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.record","params":{"alpha":0,"audiotype":"","autoPlay":0,"duration":0,"filename":"","listener":"","malfa":"","mmFile":"","target":"","volume":0}}],"name":"record"}
+{"actions":[{"command":"audio.record","params":{"alpha":1,"autoPlay":false,"duration":0,"filename":"","listener":"","target":"","volume":1}}],"name":"record"}
 ]]
 --
 return ActionCommand

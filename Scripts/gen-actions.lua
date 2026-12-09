@@ -34,7 +34,7 @@ local TEMPLATE = os.getenv("KWIK_TEMPLATE") or
 local books = {
   { book = "Animation",     category = "Animation" },
   { book = "Audio",      category = "Audio" },
-  { book = "Img",        category = "Image" },
+  { book = "Image",      category = "Image" },
   { book = "Layer",      category = "Layer" },
   { book = "Page",       category = "Page" },
   { book = "Controls",      category = "Controls" },
@@ -57,9 +57,10 @@ local donors = {
 
 -- the runtime object a page's commands act on, when the class renames it
 local TARGET = {
-  animation = "rect_0",
+  animation = "rect_0_linear",   -- the linear class registers UI.animations["<layer>_linear"]
   audio = "Crickets",
   timer = "demo",
+  button = "kwkwitch",          -- the donor button tree has no rect_0 layer
 }
 
 local LAYERS = {
@@ -112,6 +113,9 @@ local EXPR = {
   ["loop._until"] = { condition = "true" },
   ["loop._for_next"] = { i_exp = "i", v_exp = "v", t_exp = "{}" },
   ["loop._for_pairs"] = { k_exp = "k", v_exp = "v", t_exp = "{}" },
+  -- the catalogue declares these as bare NIL (an unspecified value); the template
+  -- unpacks the colour as four numbers and passes the size straight through
+  ["canvas.brush"] = { color = "{1, 1, 1, 1}", size = 4 },
   ["externalcode.code"] = { line = 'print("external code")' },
 }
 
@@ -168,6 +172,9 @@ local function buildParams(class, cmd, target)
     -- {{target}} empty, and the sample books' models use `target` too
     p.target = target
   end
+  -- timer.create has to create the timer the page declares in `timers`, and the
+  -- other timer actions target that same name
+  if class == "timer" and cmd == "create" and TARGET[class] then p.name = TARGET[class] end
   local expr = EXPR[class .. "." .. cmd]
   if expr then for k, v in pairs(expr) do p[k] = v end end
   -- mustache skips a section whose value is an empty table, so a command with no

@@ -48,7 +48,7 @@ function ActionCommand:new()
 
     
       
-      AC.Page:autoPlay(0, 0, 0)
+      AC.Page:autoPlay(0, 0, 10)
       
       
       
@@ -81,7 +81,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"page.autoPlay","params":{"delay":0,"duration":0,"effect":0,"time":10}}],"name":"autoPlay"}
+{"actions":[{"command":"page.autoPlay","params":{"delay":0,"duration":10,"effect":0}}],"name":"autoPlay"}
 ]]
 --
 return ActionCommand

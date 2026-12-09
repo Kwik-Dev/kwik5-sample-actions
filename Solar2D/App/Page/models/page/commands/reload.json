@@ -1,1 +1,1 @@
-{"actions":[{"command":"page.reload","params":{"canvas":false}}],"name":"reload"}
+{"actions":[{"command":"page.reload","params":{"canvas":true}}],"name":"reload"}

@@ -1,6 +1,6 @@
 local env = require("env")
-env.book   = "Interactions"
-env.page = "screenshot"
+env.book   = "Animation"
+env.page = "animation"
 env.lang   = ""
 --
 env.restore = false
@@ -19,7 +19,7 @@ if env.mode == "development" or env.mode == "debug" then
     position = {x = 0, y = 0},
     gotoLastBook = false,
     unitTest = false,
-    httpServer = false,
+    httpServer = true,
     scale      = 1,
     showPageName = true,
     turnOffNativeVideo = true
@@ -33,7 +33,7 @@ elseif env.mode == "production" then
     position = {x = 0, y = 0},
     gotoLastBook = false,
     unitTest = false,
-    httpServer = false,
+    httpServer = true,
     showPageName = false,
     turnOffNativeVideo = false
   }

@@ -150,7 +150,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"loop._for_pairs","params":{"condition":"","k_exp":"k","t_exp":"{}","v_exp":"v"}},{"command":"condition._end","params":{"always":true}}],"name":"_for_pairs"}
+{"actions":[{"command":"loop._for_pairs","params":{"k_exp":"k","t_exp":"{}","v_exp":"v"}},{"command":"condition._end","params":{"always":true}}],"name":"_for_pairs"}
 ]]
 --
 return ActionCommand

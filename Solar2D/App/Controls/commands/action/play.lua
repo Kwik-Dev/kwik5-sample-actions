@@ -22,7 +22,7 @@ function ActionCommand:new()
     
       
       -- Action: play
-      AC.Action:play(UI, "", "")
+      AC.Action:play(UI, "rect_0", "")
       
       
       
@@ -80,7 +80,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"action.play","params":{"name":"","params":"","target":""}}],"name":"play"}
+{"actions":[{"command":"action.play","params":{"_target":"","params":"","target":"rect_0"}}],"name":"play"}
 ]]
 --
 return ActionCommand

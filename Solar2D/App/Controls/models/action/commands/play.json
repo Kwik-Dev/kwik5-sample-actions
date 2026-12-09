@@ -1,1 +1,1 @@
-{"actions":[{"command":"action.play","params":{"name":"","params":"","target":""}}],"name":"play"}
+{"actions":[{"command":"action.play","params":{"_target":"","params":"","target":"rect_0"}}],"name":"play"}

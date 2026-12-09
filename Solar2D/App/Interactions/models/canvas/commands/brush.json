@@ -1,1 +1,1 @@
-{"actions":[{"command":"canvas.brush","params":{"size":0}}],"name":"brush"}
+{"actions":[{"command":"canvas.brush","params":{"color":"{1, 1, 1, 1}","size":4}}],"name":"brush"}

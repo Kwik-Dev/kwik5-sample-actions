@@ -90,8 +90,11 @@ for b in $BOOKS; do
     while [ "$attempt" -le 4 ]; do
       PID=$("$KWIK" run . --log-file "$LOG" 2>&1 | sed -n 's/.*simulator started (pid \([0-9]*\)).*/\1/p' | tail -1)
       sleep 10
-      [ -n "${PID:-}" ] && kill "$PID" 2>/dev/null
-      sleep 2
+      # quit, never kill: SIGTERM makes macOS put the "reopening windows" modal up on
+      # the next launch, which stalls every page behind it
+      osascript -e 'tell application "Corona Simulator" to quit' 2>/dev/null \
+        || { [ -n "${PID:-}" ] && kill "$PID" 2>/dev/null; }
+      sleep 3
       seg=$(tr -d '\000' < "$LOG")
       [ "$(echo "$seg" | grep -c "\[selfcheck\] page")" -ge 1 ] && break
       attempt=$((attempt + 1))
