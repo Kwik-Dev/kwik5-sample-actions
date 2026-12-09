@@ -255,8 +255,11 @@ for _, spec in ipairs(books) do
       local donor = assert(donors[class], "no donor for page " .. class)
       local paths, names = layersFor(donor), {}
       for _, p in ipairs(paths) do names[#names + 1] = p:match("([^/]+)%.lua$") end
-      local target = (TARGET[class] or names[1])
-      for _, n in ipairs(names) do if n == "rect_0" then target = n end end
+      local target = TARGET[class]
+      if not target then
+        target = names[1]
+        for _, n in ipairs(names) do if n == "rect_0" then target = n end end
+      end
 
       local layerArgs = {}
       for _, p in ipairs(paths) do layerArgs[#layerArgs + 1] = "--layer " .. quote(p) end

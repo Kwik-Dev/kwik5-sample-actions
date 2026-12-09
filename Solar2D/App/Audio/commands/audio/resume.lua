@@ -30,7 +30,7 @@ function ActionCommand:new()
       
       
       
-      obj = UI.audios["rect_0"]
+      obj = UI.audios["Crickets"]
       AC.Audio:resume(obj)
       
       
@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.resume","params":{"_target":"","target":"rect_0"}}],"name":"resume"}
+{"actions":[{"command":"audio.resume","params":{"_target":"","target":"Crickets"}}],"name":"resume"}
 ]]
 --
 return ActionCommand

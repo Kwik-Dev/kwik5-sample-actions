@@ -1,6 +1,6 @@
 local env = require("env")
-env.book   = "Replacements"
-env.page = "particles"
+env.book   = "Controls"
+env.page = "timer"
 env.lang   = ""
 --
 env.restore = false

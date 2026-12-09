@@ -27,7 +27,7 @@ function ActionCommand:new()
      
       
       
-      obj = UI.audios["rect_0"]
+      obj = UI.audios["Crickets"]
       AC.Audio:rewind(obj)
       
       
@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.rewind","params":{"_target":"","target":"rect_0"}}],"name":"rewind"}
+{"actions":[{"command":"audio.rewind","params":{"_target":"","target":"Crickets"}}],"name":"rewind"}
 ]]
 --
 return ActionCommand

@@ -16,14 +16,24 @@ of truth: if it gains a command, this project is out of date.
 - Every action lives at `Solar2D/App/<book>/commands/<page>/<command>.lua`, with its
   parameters mirrored in `Solar2D/App/<book>/models/<page>/commands/<command>.json`
   (that is what the editor reads).
-- Parameters are `model.lua`'s values, with four documented deviations, because the
-  renderer substitutes them into Lua source verbatim:
-  `_target` becomes `target` (the template reads `{{target}}`, and sending both leaves it
-  empty) and points at a layer/object that exists on the page; a placeholder used
-  unquoted gets `0`/`false` instead of `""`; placeholders the template has but model.lua
-  does not are filled the same way; and `condition`/`loop` commands carry the extra keys
-  their closing-fragment list needs. `docs/verification.md` §"What the 22 errors are"
-  lists what each remaining action needs. Pages whose commands
+- Parameters come from `model.lua`, with these deviations — every one of which exists
+  because the renderer substitutes values into Lua source verbatim, so a literal default
+  can be uncompilable:
+  1. `_target` is emitted as `target` (the template reads `{{target}}`; sending both
+     leaves it empty) and points at the layer or audio name that exists on the page.
+  2. A placeholder the template uses **unquoted** gets `0` (or `false` for boolean-shaped
+     names) instead of `""` — `AC.Physics:setBodyType(obj, )` does not compile.
+  3. Placeholders the template has but `model.lua` does not name get the same `0`/`false`
+     fill, and `audio.record`'s template names (`filename`, `alpha`, `autoPlay`, `volume`,
+     `listener`) are supplied where `model.lua` spells them `mmFile`/`malfa`/`audiotype`.
+  4. `condition`/`loop` commands are code fragments: they carry a literal that makes the
+     fragment valid (`A1_="1"`, `A3_="1"`, `expression="true"`, `condition="true"` or
+     `"false"` so `while` cannot spin) plus the keys their closing list needs.
+  5. `externalcode.code` carries `print("external code")` because `{{line}}` is a bare
+     statement position, and `canvas.brush` drops `color` because
+     `unpack(AC.color(0))` raises inside the plugin.
+
+  `docs/verification.md` maps what each remaining action needs.
   need a real asset (audio file, sprite sheet, video, url) keep the default and are
   marked below.
 
@@ -39,7 +49,7 @@ project exports them.
 |---|---|---|---|
 | `Animation` | `animation` | `animation/linear` | `pause`, `play`, `playRandom`, `playSequential`, `resume` |
 | `Audio` | `audio` | `asset/audio` | `fade`, `fadeOut`, `muteUnmute`, `pause`, `play`, `record`, `resume`, `rewind`, `setMasterVolume`, `setVolume`, `stop` |
-| `Img` | `image` | `shape/image` | `edit` |
+| `Image` | `image` | `shape/image` | `edit` |
 | `Layer` | `layer` | `layer/lang` | `frontBack`, `showHide` |
 | `Page` | `page` | `book/landscape` | `autoPlay`, `gotoPage`, `reload`, `showHideNavigation` |
 | `Controls` | `action` | `animation/linear` | `play`, `playRandom`, `playSequential` |
@@ -80,8 +90,8 @@ something visible:
 - `Replacements/video` — every video action wants a video layer.
 - `Replacements/web` — `web.goto` wants a `url`.
 - `Replacements/particles` — `particles.play` wants an emitter on the layer.
-- `Img/image` — `image.edit` edits the layer's image; `title2.png` was copied to
-  `Solar2D/App/Img/assets/images/image/` so the page has one.
+- `Image/image` — `image.edit` edits the layer's image; `title2.png` was copied to
+  `Solar2D/App/Image/assets/images/image/` so the page has one.
 
 Classes are deliberately *not* attached to the copied layers (`rect_0_button` and
 friends); the pages exist to host commands, and a class would pull its own runtime
@@ -143,14 +153,13 @@ The renderer substitutes params **verbatim**, so the values have to be compilabl
 - **Runtime API:** 65 AC calls resolved against the plugin's real AC table, 0 missing —
   this is what caught `AC.Physics:setGravity` and `AC.Video:resume`, which a `strings`
   scan cannot.
-- **Per page:** every page boots, and its commands execute inside that page's own
-  runtime: last complete run **46 ok, 24 error, 70 executed, 23/23 pages booted, 0 API
-  calls missing** (the `Controls/timer` page is 4/0 once its `create`-first command order
-  is restored after a regeneration).
+- **Per page:** every page is measured with its commands running inside that page's own
+  runtime: **23/23 pages, 74/74 commands accounted for — 54 ok, 16 error, 4 skipped, 0 API
+  calls missing**.
 
-[`docs/verification.md`](docs/verification.md) has the per-page table, the 22 errors with
-the exact object each command needs, and why the two API defects were invisible to the
-static check. Read that file before trusting any "all actions work" claim: most of the 22
+[`docs/verification.md`](docs/verification.md) has the per-page table, the 16 errors with
+the exact object each command needs, the 4 skipped canvas commands, and why the two API
+defects were invisible to the static check. Read that file before trusting any "all actions work" claim: most of the 22
 need an asset or class that the Photoshop export normally writes, which is why this
 project ships layers but no classes.
 

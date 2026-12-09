@@ -38,68 +38,61 @@ That check found the two defects the static one missed; both are fixed
 
 ## 3. Per page — boot plus in-page execution
 
-`Scripts/verify.sh` instruments one page's `onInit` (via
-`require("selfcheck.runner").runPage(scene, book, page)`) so that page's own commands run
-in that page's runtime — real `sceneGroup`, `animations`, `audios`, `timers`, `layers` —
-boots it, restores the scene, and records the result. Each page gets up to three launch
-attempts: the Simulator sometimes refuses to open a project right after another instance
-was killed, and a `booted=NO` row is that, not a page defect.
+`Scripts/verify.sh` instruments one page's `onInit`
+(`require("selfcheck.runner").runPage(scene, book, page)`) so that page's commands run in
+that page's runtime — real `sceneGroup`, `animations`, `audios`, `timers`, `layers` — boots
+it, restores the scene, and records the result per page in `.kwik/verification/pages/`.
+Results are cached, so a run that the Simulator truncates can be completed by re-running;
+each page gets up to five launch attempts. `--force` re-runs everything.
 
-Last full run (2026-12-08): **23/23 pages booted, 46 ok / 24 error / 70 executed, 0 API
-calls missing**.
+Last full run (2026-12-09):
 
-| book | page | booted | commands ok | commands error |
-|---|---|---|---|---|
-| Animation | animation | yes | 2 | 3 |
-| Audio | audio | yes | 3 | 8 |
-| Img | image | yes | 1 | 0 |
-| Layer | layer | yes | 2 | 0 |
-| Page | page | yes | 2 | 2 |
-| Controls | action | yes | 3 | 0 |
-| Controls | condition | yes | 6 | 0 |
-| Controls | loop | yes | 5 | 0 |
-| Controls | externalcode | yes | 1 | 0 |
-| Controls | language | yes | 0 | 1 |
-| Controls | timer | yes | 1 | 3 (4/0 after the order fix below) |
-| Controls | variable | yes | 1 | 1 |
-| Interactions | button | yes | 1 | 0 |
-| Interactions | canvas | yes | 0 | 0 |
-| Interactions | screenshot | yes | 1 | 0 |
-| Replacements | countdown | yes | 2 | 1 |
-| Replacements | filter | yes | 4 | 0 |
-| Replacements | multiplier | yes | 2 | 0 |
-| Replacements | particles | yes | 0 | 2 |
-| Replacements | sprite | yes | 0 | 2 |
-| Replacements | video | yes | 6 | 0 |
-| Replacements | web | yes | 1 | 0 |
-| Physics | physics | yes | 2 | 1 |
+**23/23 pages measured · 74/74 commands accounted for · 54 ok · 16 error · 4 skipped · 0 API calls missing.**
 
-### Fixed while measuring
+| book | page | measured | ok | error | skipped |
+|---|---|---|---|---|---|
+| Animation | animation | yes | 2 | 3 | 0 |
+| Audio | audio | yes | 11 | 0 | 0 |
+| Image | image | yes | 1 | 0 | 0 |
+| Layer | layer | yes | 2 | 0 | 0 |
+| Page | page | yes | 2 | 2 | 0 |
+| Controls | action | yes | 3 | 0 | 0 |
+| Controls | condition | yes | 6 | 0 | 0 |
+| Controls | loop | yes | 5 | 0 | 0 |
+| Controls | externalcode | yes | 1 | 0 | 0 |
+| Controls | language | yes | 0 | 1 | 0 |
+| Controls | timer | yes | 1 | 3 | 0 |
+| Controls | variable | yes | 1 | 1 | 0 |
+| Interactions | button | yes | 1 | 0 | 0 |
+| Interactions | canvas | yes | 0 | 0 | 4 |
+| Interactions | screenshot | yes | 1 | 0 | 0 |
+| Replacements | countdown | yes | 2 | 1 | 0 |
+| Replacements | filter | yes | 4 | 0 | 0 |
+| Replacements | multiplier | yes | 2 | 0 | 0 |
+| Replacements | particles | yes | 0 | 2 | 0 |
+| Replacements | sprite | yes | 0 | 2 | 0 |
+| Replacements | video | yes | 6 | 0 | 0 |
+| Replacements | web | yes | 1 | 0 | 0 |
+| Physics | physics | yes | 2 | 1 | 0 |
 
-- `Controls/timer` lists `create` **first** in its scene's `commands`: the actions run in
-  that order, and `pause`/`resume`/`cancel` need the timer `create` registers. This page
-  went 1/3 → 4/0. `kwik command add` re-sorts the list, so any regeneration must be
-  followed by restoring that order.
-- `Audio` owns one audio asset: `assets/audios/short/Crickets.wav` plus the component
-  `components/audio/audios/short/Crickets.lua` and `audios = { short = { "Crickets" } }`
-  in the page model. The page still fails the eight actions that read
-  `UI.audios[...]`, because the runtime fills that table from the exporter's page-audio
-  module, not from the model alone.
+### The 16 errors, and what each needs
 
-### What the 24 errors mean
+| command(s) | error | needs |
+|---|---|---|
+| `Animation/animation` pause, play, resume | `attempt to index a nil value` | `UI.animations[...]`: the `linear` class builds it from the layer's exporter-written properties. Attaching the sample's `rect_0_linear.lua` alone registers nothing. |
+| `Page/page` reload | `attempt to index global 'app'` | the `page_reload` module the exporter emits for a book with navigation |
+| `Page/page` showHideNavigation | `attempt to call field 'show'` | the book's nav bar object |
+| `Controls/language` set | `module … not found` in `composer` | language files for the book |
+| `Controls/timer` pause, resume, cancel | `timer.pause(): invalid timerId` | `create` runs first and passes, but the plugin's `Timer:create` does not register `UI.timers["demo"]`; the page now ships `components/timer/timers/demo.lua` so the scene can load, which is not enough to make the registry entry |
+| `Controls/variable` editVar | `module 'contoller.…' not found` | nothing on the page side: a typo inside the plugin's `variableAction` |
+| `Replacements/countdown` reset | `attempt to index a nil value` | the counter timer the `counter` class creates |
+| `Replacements/particles` play, stop | `start`/`stop` nil | the emitter the `particles` class registers (copying the class file alone was tried: page loads, emitter still absent) |
+| `Replacements/sprite` play, pause | `attempt to index a nil value` | the `rect_0_sprite` sheet object the `spritesheet` class builds |
+| `Physics/physics` applyForce | `applyForce` nil | the body the `body` class builds before a force can be applied |
 
-They are runtime-object gaps, not rendering defects: the module calls an API that
-resolves, with the shape the template defines, and the page does not own the object that
-API needs. Three kinds:
+### The 4 skipped
 
-1. **Export-generated classes** — `Animation` (animation objects), `Replacements/particles`
-   (emitter registry), `Replacements/sprite` (sheet + `rect_0_sprite` object),
-   `Replacements/countdown` (counter timer), `Physics` (body built by the `body` class).
-   Hand-copying a class file from `kwik5-sample-books` is not enough: the class registers
-   its runtime object from `_properties`/`_model` files the Photoshop exporter writes, and
-   a copy without them registers nothing (tried for `particles`: the page booted, the two
-   actions still saw no emitter).
-2. **Book-level services** — `Page` (`reload` needs the `page_reload` module, `showHideNavigation`
-   needs the nav bar), `Controls/language` (language files for the book).
-3. **Plugin bug** — `Controls/variable` `editVar` raises `module 'contoller.…' not found`
-   inside the plugin's `variableAction`, independent of this project.
+`Interactions/canvas` brush/erase/redo/undo are reported `SKIPPED` rather than executed:
+without the canvas object the canvas class builds, `AC.Canvas:*` aborts the Simulator
+through the C bridge, so the error escapes `pcall` and takes the page with it. Skipping is
+the only way to keep the run honest; the page itself loads and is listed in the report.

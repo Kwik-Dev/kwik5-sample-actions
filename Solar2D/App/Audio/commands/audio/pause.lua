@@ -28,7 +28,7 @@ function ActionCommand:new()
       
       
       
-      obj = UI.audios["rect_0"]
+      obj = UI.audios["Crickets"]
       AC.Audio:pause(obj)
       
       
@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.pause","params":{"_target":"","target":"rect_0"}}],"name":"pause"}
+{"actions":[{"command":"audio.pause","params":{"_target":"","target":"Crickets"}}],"name":"pause"}
 ]]
 --
 return ActionCommand

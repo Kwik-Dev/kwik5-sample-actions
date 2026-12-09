@@ -25,7 +25,7 @@ function ActionCommand:new()
     
       
      
-      obj = UI.audios["rect_0"]
+      obj = UI.audios["Crickets"]
       AC.Audio:play(UI, obj, 0, 0, 0, 0, 0, "")
      
       
@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.play","params":{"_target":"","channel":0,"delay":0,"fadein":0,"listener":"","loops":0,"target":"rect_0","volume":0}}],"name":"play"}
+{"actions":[{"command":"audio.play","params":{"_target":"","channel":0,"delay":0,"fadein":0,"listener":"","loops":0,"target":"Crickets","volume":0}}],"name":"play"}
 ]]
 --
 return ActionCommand

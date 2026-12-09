@@ -11,10 +11,13 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 KWIK="${KWIK:-$HOME/GitHub/kwik5-CLI/kwik}"
 OUT=.kwik/verification
-mkdir -p "$OUT"
+PAGES="$OUT/pages"
+mkdir -p "$OUT" "$PAGES"
+FORCE=0
+[ "${1:-}" = "--force" ] && FORCE=1
 BOOK_LINE=$(grep -m1 '^env\.book' Solar2D/main.lua)
 PAGE_LINE=$(grep -m1 '^env\.page' Solar2D/main.lua)
-BOOKS="${BOOKS:-Animation Audio Img Layer Page Controls Interactions Replacements Physics}"
+BOOKS="${BOOKS:-Animation Audio Image Layer Page Controls Interactions Replacements Physics}"
 
 restore_main() { python3 - "$BOOK_LINE" "$PAGE_LINE" <<'PY'
 import sys, pathlib, re
@@ -69,53 +72,68 @@ REPORT="$OUT/report.md"
   echo
   echo "## 2. Each page, booted with its own commands executed in that page's runtime"
   echo
-  echo "| book | page | booted | commands ok | commands error |"
-  echo "|---|---|---|---|---|"
+  echo "| book | page | completed | ok | error | skipped |"
+  echo "|---|---|---|---|---|---|"
 } > "$REPORT"
 
 rm -rf "$OUT/backup"; mkdir -p "$OUT/backup"
-ok_total=0; err_total=0; cmd_total=0
 for b in $BOOKS; do
   for p in $("$KWIK" page --book "$b" 2>/dev/null | grep -v '^==>' | tr -d ' '); do
+    RESULT="$PAGES/$b-$p.txt"
+    if [ "$FORCE" -eq 0 ] && [ -s "$RESULT" ]; then continue; fi
     SCENE="Solar2D/App/$b/$p.lua"
     mkdir -p "$OUT/backup/$b"; cp "$SCENE" "$OUT/backup/$b/$p.lua"
     instrument "$b" "$p" "$SCENE"
     set_page "$b" "$p"
     LOG="$OUT/page-$b-$p.log"
-    # the Simulator occasionally refuses to open a project right after another
-    # instance was killed; one retry turns that into a clean run
     attempt=1
-    while [ "$attempt" -le 3 ]; do
+    while [ "$attempt" -le 4 ]; do
       PID=$("$KWIK" run . --log-file "$LOG" 2>&1 | sed -n 's/.*simulator started (pid \([0-9]*\)).*/\1/p' | tail -1)
-      sleep 9
+      sleep 10
       [ -n "${PID:-}" ] && kill "$PID" 2>/dev/null
-      sleep 1
+      sleep 2
       seg=$(tr -d '\000' < "$LOG")
-      [ "$(echo "$seg" | grep -c onInit)" -ge 1 ] && break
+      [ "$(echo "$seg" | grep -c "\[selfcheck\] page")" -ge 1 ] && break
       attempt=$((attempt + 1))
       echo "  retry $b/$p (attempt $attempt)"
     done
     cp "$OUT/backup/$b/$p.lua" "$SCENE"
-    oninit=$(echo "$seg" | grep -c "onInit")
-    okn=$(echo "$seg" | grep -c "\[selfcheck\] $b/$p/.* ok")
-    errn=$(echo "$seg" | grep -c "\[selfcheck\] $b/$p/.* ERROR")
-    ok_total=$((ok_total + okn)); err_total=$((err_total + errn)); cmd_total=$((cmd_total + okn + errn))
-    echo "| $b | $p | $([ "$oninit" -ge 1 ] && echo yes || echo NO) | $okn | $errn |" >> "$REPORT"
-    echo "page $b/$p boot=$oninit ok=$okn err=$errn"
-    echo "$seg" | grep "\[selfcheck\] $b/$p/" | sed 's/.*selfcheck\] //' >> "$OUT/commands.log"
-    echo "$seg" | grep "\[selfcheck\] api MISSING" | sed 's/.*selfcheck\] //' >> "$OUT/api-missing.log"
+    if [ "$(echo "$seg" | grep -c "\[selfcheck\] page")" -ge 1 ]; then
+      echo "$seg" | grep "\[selfcheck\] $b/$p/" | sed 's/.*selfcheck\] //' > "$RESULT"
+      echo "page $b/$p ok=$(grep -c ' ok$' "$RESULT") error=$(grep -c ' ERROR' "$RESULT") skipped=$(grep -c ' SKIPPED' "$RESULT")"
+    else
+      # never blanket-kill here: the next attempt may already have started.
+      # The pid kill above is enough; just give the runtime a moment.
+      sleep 5
+      echo "page $b/$p NOT RUN (no result; re-run to retry)"
+    fi
   done
 done
 
+# report from every cached result, so a partial run still reports all pages
+: > "$OUT/commands.log"; : > "$OUT/api-missing.log"
+ok_total=0; err_total=0; skip_total=0; cmd_total=0
+for b in $BOOKS; do
+  for p in $("$KWIK" page --book "$b" 2>/dev/null | grep -v '^==>' | tr -d ' '); do
+    RESULT="$PAGES/$b-$p.txt"
+    if [ -s "$RESULT" ]; then
+      okn=$(grep -c ' ok$' "$RESULT"); errn=$(grep -c ' ERROR' "$RESULT"); skipn=$(grep -c ' SKIPPED' "$RESULT")
+      status=yes
+    else
+      okn=0; errn=0; skipn=0; status=NO
+    fi
+    ok_total=$((ok_total + okn)); err_total=$((err_total + errn)); skip_total=$((skip_total + skipn))
+    cmd_total=$((cmd_total + okn + errn + skipn))
+    echo "| $b | $p | $status | $okn | $errn | $skipn |" >> "$REPORT"
+    [ -s "$RESULT" ] && cat "$RESULT" >> "$OUT/commands.log"
+  done
+done
+grep -h "api MISSING" "$PAGES"/*.txt 2>/dev/null >> "$OUT/api-missing.log"
+
 {
   echo
-  echo "Totals: **$ok_total ok, $err_total error, $cmd_total executed**."
-  echo
-  echo "## 3. Command results"
-  echo
-  echo '```'
-  sort "$OUT/commands.log" 2>/dev/null | sed 's/^/['"'"'/'
-  echo '```'
+  echo "Totals: **$ok_total ok, $err_total error, $skip_total skipped, $cmd_total executed**."
+  echo "api missing: **$(wc -l < "$OUT/api-missing.log" | tr -d ' ')**"
 } >> "$REPORT"
 
 restore_main

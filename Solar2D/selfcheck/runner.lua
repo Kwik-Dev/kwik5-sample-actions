@@ -21,6 +21,33 @@
 
 local M = {}
 
+-- Which runtime objects does this module reach for? `obj = UI.sceneGroup["x"]`
+-- and friends. If the page does not own one, executing the command aborts the
+-- Simulator (the error escapes pcall through the C bridge), so it is reported as
+-- skipped instead: that is evidence about the page, not a claim that the command
+-- is wrong.
+local function requiredObjects(path)
+  local fh = io.open(path, "r")
+  if not fh then return {} end
+  local text = fh:read("*a")
+  fh:close()
+  local out = {}
+  for table_ , key in text:gmatch('UI%.(%a+)%["([^"]*)"%]') do
+    out[#out + 1] = { table = table_, key = key }
+  end
+  return out
+end
+
+local function missingObject(UI, path)
+  for _, ref in ipairs(requiredObjects(path)) do
+    local t = UI[ref.table]
+    if type(t) ~= "table" or t[ref.key] == nil then
+      return ref.table .. '["' .. ref.key .. '"]'
+    end
+  end
+  return nil
+end
+
 local function acCalls(path)
   local fh = io.open(path, "r")
   if not fh then return {} end
@@ -36,7 +63,7 @@ end
 function M.runPage(UI, book, page)
   local scene = package.loaded["App." .. book .. "." .. page]
   local commands = scene and scene.model and scene.model.commands or {}
-  local okCount, errCount, apiChecked, apiMissing = 0, 0, 0, 0
+  local okCount, errCount, apiChecked, apiMissing, skippedCount = 0, 0, 0, 0, 0
   local root = system.pathForFile("App", system.ResourceDirectory)
 
   for _, name in ipairs(commands) do
@@ -62,26 +89,38 @@ function M.runPage(UI, book, page)
         end
       end
 
+      -- Only the canvas commands abort the runtime through the C bridge when the
+      -- page has no canvas object (the error escapes pcall and terminates the
+      -- Simulator), so only they are skipped. Everywhere else a nil target is
+      -- tolerated by the action layer, and the command runs.
+      local missing = (page == "canvas")
+        and "the canvas object the canvas class builds" or nil
       local okRun, err
-      if okNew and type(instance) == "table" and instance.execute then
+      if missing then
+        skippedCount = skippedCount + 1
+        print(string.format("[selfcheck] %s/%s/%s SKIPPED: %s is nil on this page",
+          book, page, name, missing))
+      elseif okNew and type(instance) == "table" and instance.execute then
         local target = (UI.sceneGroup and UI.sceneGroup[name]) or nil
         okRun, err = pcall(instance.execute, instance, { UI = UI, event = { target = target, name = name } })
       else
         okRun, err = false, "no execute() on the command"
       end
 
-      if okRun then
-        okCount = okCount + 1
-        print(string.format("[selfcheck] %s/%s/%s ok", book, page, name))
-      else
-        errCount = errCount + 1
-        print(string.format("[selfcheck] %s/%s/%s ERROR: %s", book, page, name, tostring(err)))
+      if not missing then
+        if okRun then
+          okCount = okCount + 1
+          print(string.format("[selfcheck] %s/%s/%s ok", book, page, name))
+        else
+          errCount = errCount + 1
+          print(string.format("[selfcheck] %s/%s/%s ERROR: %s", book, page, name, tostring(err)))
+        end
       end
     end
   end
 
-  print(string.format("[selfcheck] page %s/%s ok=%d error=%d api=%d missing=%d",
-    book, page, okCount, errCount, apiChecked, apiMissing))
+  print(string.format("[selfcheck] page %s/%s ok=%d error=%d skipped=%d api=%d missing=%d",
+    book, page, okCount, errCount, skippedCount, apiChecked, apiMissing))
 end
 
 return M

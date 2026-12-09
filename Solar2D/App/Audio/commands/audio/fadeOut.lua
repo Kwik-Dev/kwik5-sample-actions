@@ -34,7 +34,7 @@ function ActionCommand:new()
       
       
       
-      obj = UI.audios["rect_0"]
+      obj = UI.audios["Crickets"]
       AC.Audio:fadeOut(obj, 0)
       
     
@@ -88,7 +88,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"audio.fadeOut","params":{"_target":"","duration":0,"target":"rect_0"}}],"name":"fadeOut"}
+{"actions":[{"command":"audio.fadeOut","params":{"_target":"","duration":0,"target":"Crickets"}}],"name":"fadeOut"}
 ]]
 --
 return ActionCommand

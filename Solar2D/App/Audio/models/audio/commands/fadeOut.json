@@ -1,1 +1,1 @@
-{"actions":[{"command":"audio.fadeOut","params":{"_target":"","duration":0,"target":"rect_0"}}],"name":"fadeOut"}
+{"actions":[{"command":"audio.fadeOut","params":{"_target":"","duration":0,"target":"Crickets"}}],"name":"fadeOut"}

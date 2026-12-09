@@ -5,7 +5,7 @@ local scene = require('controller.scene').new(sceneName, {
       layers = { { bg={} }, { rect_0={} }, { ellipse_0={} } },
       audios = { },
       groups = { },
-      timers = { },
+      timers = { "demo" },
       variables = { },
       page = { }
     },
