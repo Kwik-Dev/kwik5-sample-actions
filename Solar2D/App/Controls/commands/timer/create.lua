@@ -4,12 +4,12 @@ local AC           = require("commands.kwik.actionCommand")
 -----------------------------
 -----------------------------
 function ActionCommand:new()
-    local command = {}
-    --
-    function command:execute(params)
-        local UI         = params.UI
-        local sceneGroup = UI.sceneGroup
-        local layers      = UI.layers
+  local command = {}
+  --
+  function command:execute(params)
+    local UI         = params.UI
+    local sceneGroup = UI.sceneGroup
+    local layers      = UI.layers
     local event      = params.event or {}
     local obj        = event.target
     --
@@ -21,66 +21,40 @@ function ActionCommand:new()
   
     
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
       
-      -- Timer: create
-      AC.Timer:create(UI, "demo", 0, 0, true, "")
+    -- Timer: create
+    AC.Timer:create(UI, "demo", 0, 0, true, "")
       
-
       
-
       
-
       
     
-
     
-
     
-
     
   
-    end
-    return setmetatable( command, {__index=AC})
+  end
+  return setmetatable( command, {__index=AC})
 end
 --
 ActionCommand.model = [[

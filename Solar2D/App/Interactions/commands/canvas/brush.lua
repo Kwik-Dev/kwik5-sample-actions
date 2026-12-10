@@ -4,12 +4,12 @@ local AC           = require("commands.kwik.actionCommand")
 -----------------------------
 -----------------------------
 function ActionCommand:new()
-    local command = {}
-    --
-    function command:execute(params)
-        local UI         = params.UI
-        local sceneGroup = UI.sceneGroup
-        local layers      = UI.layers
+  local command = {}
+  --
+  function command:execute(params)
+    local UI         = params.UI
+    local sceneGroup = UI.sceneGroup
+    local layers      = UI.layers
     local event      = params.event or {}
     local obj        = event.target
     --
@@ -21,72 +21,49 @@ function ActionCommand:new()
   
     
     
-
     
-
     
-
     
         
-        obj = UI.sceneGroup[UI.canvas]
+    obj = UI.sceneGroup[UI.canvas]
         
-         -- canvasAction.lua:15 `M:brushColor(canvas, r, g, b, a)` takes four numbers,
-         -- so the colour is a table in the model and is unpacked here. The patch
-         -- this replaces dropped the call entirely: the line it removed went
-         -- through a colour helper that does not exist anywhere in the tree.
-         AC.Canvas:brushColor(obj, unpack({1, 1, 1, 1}))
+    -- canvasAction.lua:15 `M:brushColor(canvas, r, g, b, a)` takes four numbers,
+    -- so the colour is a table in the model and is unpacked here. The patch
+    -- this replaces dropped the call entirely: the line it removed went
+    -- through a colour helper that does not exist anywhere in the tree.
+    AC.Canvas:brushColor(obj, unpack({1, 1, 1, 1}))
         
         
-        AC.Canvas:brushSize(obj, 4)
+    AC.Canvas:brushSize(obj, 4)
         
         
         
             
         
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
   
-    end
-    return setmetatable( command, {__index=AC})
+  end
+  return setmetatable( command, {__index=AC})
 end
 --
 ActionCommand.model = [[

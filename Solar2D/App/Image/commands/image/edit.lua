@@ -4,12 +4,12 @@ local AC           = require("commands.kwik.actionCommand")
 -----------------------------
 -----------------------------
 function ActionCommand:new()
-    local command = {}
-    --
-    function command:execute(params)
-        local UI         = params.UI
-        local sceneGroup = UI.sceneGroup
-        local layers      = UI.layers
+  local command = {}
+  --
+  function command:execute(params)
+    local UI         = params.UI
+    local sceneGroup = UI.sceneGroup
+    local layers      = UI.layers
     local event      = params.event or {}
     local obj        = event.target
     --
@@ -21,61 +21,38 @@ function ActionCommand:new()
   
     
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
       
-      -- Image: edit
-      obj = UI.sceneGroup["rect_0"]
-      AC.Image:edit(obj, 0, 0, 0, 0, 0, 0, 0)
+    -- Image: edit
+    obj = UI.sceneGroup["rect_0"]
+    AC.Image:edit(obj, 0, 0, 0, 0, 0, 0, 0)
       
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
-
     
   
-    end
-    return setmetatable( command, {__index=AC})
+  end
+  return setmetatable( command, {__index=AC})
 end
 --
 ActionCommand.model = [[
