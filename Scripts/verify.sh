@@ -140,4 +140,28 @@ grep -h "api MISSING" "$PAGES"/*.txt 2>/dev/null >> "$OUT/api-missing.log"
 } >> "$REPORT"
 
 restore_main
-echo "report: $REPORT ($ok_total ok / $err_total error of $cmd_total)"
+
+# 4. Navigation — its own Simulator run (gotoPage/autoPlay change the scene, which would
+# invalidate the per-page command runs above). Scripts/verify-nav.sh restores main.lua and
+# the page scene itself; run it after restore_main so the two traps cannot fight.
+NAV_OUT=$(./Scripts/verify-nav.sh 2>&1)
+NAV_RC=$?
+{
+  echo
+  echo "## 4. Navigation"
+  echo
+  echo '```'
+  echo "$NAV_OUT"
+  echo '```'
+  if [ "$NAV_RC" -eq 0 ]; then
+    echo
+    echo "navigation: **PASS**"
+  else
+    echo
+    echo "navigation: **FAIL**"
+  fi
+} >> "$REPORT"
+
+if [ "$NAV_RC" -eq 0 ]; then NAV_WORD=PASS; else NAV_WORD=FAIL; fi
+echo "report: $REPORT ($ok_total ok / $err_total error of $cmd_total; navigation $NAV_WORD)"
+exit "$NAV_RC"

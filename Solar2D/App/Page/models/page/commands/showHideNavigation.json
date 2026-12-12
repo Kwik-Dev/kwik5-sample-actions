@@ -1,1 +1,1 @@
-{"actions":[{"command":"page.showHideNavigation","params":{"target":0}}],"name":"showHideNavigation"}
+{"actions":[{"command":"page.showHideNavigation","params":{"mode":""}}],"name":"showHideNavigation"}

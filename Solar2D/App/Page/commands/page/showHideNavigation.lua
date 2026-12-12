@@ -36,7 +36,8 @@ function ActionCommand:new()
     
       
       
-    AC.Page:showHideNavigation(0);
+    -- mode: "" toggles, "show"/"hide" are absolute (pageAction.lua:showHideNavigation)
+    AC.Page:showHideNavigation("");
       
       
       
@@ -58,7 +59,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"page.showHideNavigation","params":{"target":0}}],"name":"showHideNavigation"}
+{"actions":[{"command":"page.showHideNavigation","params":{"mode":""}}],"name":"showHideNavigation"}
 ]]
 --
 return ActionCommand

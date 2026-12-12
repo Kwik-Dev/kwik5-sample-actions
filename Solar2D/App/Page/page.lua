@@ -27,7 +27,15 @@ local scene = require('controller.scene').new(sceneName, {
         hello = {
         }
       },
-    },
+    
+      
+      
+      
+      
+      { navToggle = { class= { "button" } } },
+      { navNext = { class= { "button" } } },
+      { navReload = { class= { "button" } } },
+      { navAuto = { class= { "button" } } },},
 
 
 

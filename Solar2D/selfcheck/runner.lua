@@ -60,7 +60,19 @@ local function acCalls(path)
   return out
 end
 
+-- A page whose own commands reload or re-show it (Page/reload does exactly that) re-runs
+-- onInit, and the instrumented hook would execute the whole page twice — the report then
+-- shows each command twice. The guard lives in this module, not on the scene's UI, because
+-- the reload builds a fresh UI table.
+local ran = {}
+
 function M.runPage(UI, book, page)
+  local key = tostring(book) .. "/" .. tostring(page)
+  if ran[key] then
+    print(string.format("[selfcheck] %s already ran (page was rebuilt by its own command)", key))
+    return
+  end
+  ran[key] = true
   local scene = package.loaded["App." .. book .. "." .. page]
   local commands = scene and scene.model and scene.model.commands or {}
   local okCount, errCount, apiChecked, apiMissing, skippedCount = 0, 0, 0, 0, 0

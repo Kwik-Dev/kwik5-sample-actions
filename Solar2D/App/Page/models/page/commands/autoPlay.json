@@ -1,1 +1,1 @@
-{"actions":[{"command":"page.autoPlay","params":{"delay":0,"duration":10,"effect":0}}],"name":"autoPlay"}
+{"actions":[{"command":"page.autoPlay","params":{"delay":3,"duration":1000,"effect":""}}],"name":"autoPlay"}

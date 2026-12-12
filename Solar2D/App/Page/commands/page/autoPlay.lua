@@ -35,7 +35,9 @@ function ActionCommand:new()
     
     
       
-    AC.Page:autoPlay(0, 0, 10)
+    -- `effect` is a transition name, so it is quoted here: unquoted, the only
+    -- value that rendered was a number, and pageAction.lua:7 compares it to "".
+    AC.Page:autoPlay("", 3, 1000)
       
       
       
@@ -58,7 +60,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"page.autoPlay","params":{"delay":0,"duration":10,"effect":0}}],"name":"autoPlay"}
+{"actions":[{"command":"page.autoPlay","params":{"delay":3,"duration":1000,"effect":""}}],"name":"autoPlay"}
 ]]
 --
 return ActionCommand

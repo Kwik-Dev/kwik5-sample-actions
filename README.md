@@ -9,8 +9,11 @@ The catalogue is generated from **`kwik5-plugin/resources/template/commands/mode
 actions each page holds and what their default parameters are). That file is the source
 of truth: if it gains a command, this project is out of date.
 
-- **9 books**, **23 pages**, **74 actions** — `kwik book` reports exactly 9. The
-  verification harness lives outside the catalogue, in `Solar2D/selfcheck/runner.lua`.
+- **9 books**, **26 pages**: the catalogue is **23 pages / 74 actions**, and the `Page` book
+  additionally carries three navigation targets (`page01`–`page03`, 6 commands) that exist
+  to exercise the navigation strip. `kwik book` reports exactly 9. The verification harness
+  lives outside the catalogue, in `Solar2D/selfcheck/runner.lua` and
+  `Solar2D/selfcheck/navigation.lua`.
 - Book names are the model's category names (`Animation`, `Audio`, `Controls`, `Interactions`,
   `Replacements`, ...); page names are the `commandClass` string, unchanged.
 - Every action lives at `Solar2D/App/<book>/commands/<page>/<command>.lua`, with its
@@ -53,6 +56,7 @@ project exports them.
 | `Image` | `image` | `shape/image` | `edit` |
 | `Layer` | `layer` | `layer/lang` | `frontBack`, `showHide` |
 | `Page` | `page` | `book/landscape` | `autoPlay`, `gotoPage`, `reload`, `showHideNavigation` |
+| `Page` | `page01`–`page03` | (navigation sample, not in the catalogue) | `backToPage` (gotoPage PREVIOUS), `toggleNav` (showHideNavigation) |
 | `Controls` | `action` | `animation/linear` | `play`, `playRandom`, `playSequential` |
 | `Controls` | `condition` | `book/landscape` | `__if`, `__if_`, `_else`, `_elseif`, `_elseif_`, `_end` |
 | `Controls` | `loop` | `page/timer` | `_for_next`, `_for_pairs`, `_repeat`, `_until`, `_while` |
@@ -72,8 +76,9 @@ project exports them.
 | `Replacements` | `web` | `replacement/web` | `goto` |
 | `Physics` | `physics` | `physics/basic` | `applyForce`, `gravity`, `setBodyType` |
 
-Commands and pages checked against `M.commands` with zero mismatches (23/23 pages, 74/74
-actions):
+Commands and pages checked against `M.commands` with zero mismatches (23 catalogue pages,
+74 catalogue actions; the three navigation targets in `Page` add 6 more commands and are
+not part of that comparison):
 
 ```bash
 kwik book
@@ -146,25 +151,75 @@ The renderer substitutes params **verbatim**, so the values have to be compilabl
 
 ## Verified
 
-`Scripts/verify.sh` (needs the Simulator) runs three checks and writes
+`Scripts/verify.sh` (needs the Simulator) runs four checks — static, runtime API, per-page
+commands, and the navigation run — and writes
 `.kwik/verification/report.md`; `Scripts/check_api.py` runs without one.
 
-- **Static, deterministic:** 74 modules checked, 0 render no code, 0 name a class the
+- **Static, deterministic:** 80 modules checked, 0 render no code, 0 name a class the
   plugin does not have.
 - **Runtime API:** 65 AC calls resolved against the plugin's real AC table, 0 missing —
   this is what caught `AC.Physics:setGravity` and `AC.Video:resume`, which a `strings`
   scan cannot.
 - **Per page:** every page is measured with its commands running inside that page's own
-  runtime: **23/23 pages, 74/74 commands accounted for — 63 ok, 7 error, 4 skipped, 0 API
-  calls missing**.
+  runtime: **26/26 pages, 80 commands — 70 ok, 6 error, 4 skipped, 0 API calls missing**.
+- **Navigation:** `Scripts/verify-nav.sh` boots the `Page` book on `page` and asserts the
+  strip end to end (`[navcheck]`): the exact 4-scene list, a thumbnail per scene, show/hide
+  against the panel's own alpha, **taps dispatched on the real button layers** (`navToggle`
+  twice, `navNext`, and `backBtn` on `page03`), autoPlay advancing, `page03` visited,
+  `gotoPage` landing on `page02`/`page03` and back, and `reload` completing without a
+  runtime error. **12/12 pass.**
 
-[`docs/verification.md`](docs/verification.md) has the per-page table, the 7 errors with
-the exact plugin defect behind each one, the 4 skipped canvas commands, why the two API
-defects were invisible to the static check, and the recipe that wired four pages to their
-classes (`Animation` 4/5, `Replacements/sprite` 2/2, `Replacements/particles` emitter
-unregistered, `Physics` 3/3 once its page tool was copied). Read that file before trusting any "all actions work" claim: most of the 22
-need an asset or class that the Photoshop export normally writes, which is why this
-project ships layers but no classes.
+[`docs/verification.md`](docs/verification.md) has the per-page table, the 6 remaining
+catalogue errors with the exact plugin defect behind each one, the 4 skipped canvas
+commands, why the two API defects were invisible to the static check, and the recipe that
+wired four pages to their classes (`Animation` 4/5, `Replacements/sprite` 2/2,
+`Replacements/particles` emitter unregistered, `Physics` 3/3 once its page tool was copied).
+Read that file before trusting any "all actions work" claim: most of the remaining ones
+need an asset or class that the Photoshop export normally writes, which is why this project
+ships layers but no classes.
+
+## Navigation sample (`Page` book)
+
+The `Page` book is the one place the navigation feature is wired end to end, because all
+four page actions live there:
+
+| scene | role | commands |
+|---|---|---|
+| `page` | control page (the catalogue's 4 page actions) | `autoPlay`, `gotoPage`, `reload`, `showHideNavigation` |
+| `page01`–`page03` | navigation targets, one flat colour plate each | `backToPage`, `toggleNav` |
+
+Triggers are text+button-class layers bound with `kwik layer add … --shape new_text --class
+button --action onTap=<command>`: `navToggle`/`navNext`/`navReload`/`navAuto` (labelled NAV,
+NEXT, RELOAD, AUTO) inside the page box, and `backBtn` (BACK) at the top-right of
+`page01`–`page03`. Sizes are in **content pixels** — the page frame is 480×320 there, i.e. the
+1920×1280 design frame ÷4 — so the buttons are 120×40, not 480×320. The catalogue only
+defines what an action *does*; a layer has to dispatch it. `showHideNavigation`'s one
+parameter is `mode`: `""` toggles, `"show"`/`"hide"` are absolute.
+
+The strip itself is `custom/components/thumbnailNavigation.lua` (a common component from
+`main.lua`), which builds `custom/components/page_navigation.lua`; `pageAction.lua` calls
+`show()`/`hide()` on that **module**, which keeps the last instance it built and mirrors
+`isVisible`. `navigationProps` in that file has a default for **any** book; the eight
+catalogue books set it to `false` (single-page demos — the page is the whole content) and
+`Page` keeps the defaults, so a new book gets the strip unless it opts out. The project
+template behaves the same way.
+
+Thumbnails are `Solar2D/App/Page/assets/thumbnails/<scene>.png` — one per scene name in
+`index.lua`. They are placeholders here, written by `Scripts/nav_thumbnails.py`; the
+production producer is the exporter's Publish ▸ thumbnails (`kwik exporter publish
+--thumbnails`), which saves each page PSD under exactly that name.
+
+```bash
+./Scripts/verify-nav.sh     # [navcheck] ... RESULT PASS, 10 checks
+```
+
+To try it by hand, point the Simulator at the book and page (`env.book = "Page"`,
+`env.page = "page"` in `Solar2D/main.lua`) and `kwik run .`, then tap NAV/NEXT/RELOAD/AUTO
+inside the page box. The strip aligns to the page frame — in editor mode that is the green
+guide (the 480×320 box design coordinates are mapped into), with the editor off it is the
+safe area, so the strip sits at the screen edge. For this book it is on the frame's **bottom**
+edge and its blue opener triangle is at the frame's bottom-right; without a click,
+`kwik interact send navToggle --book Page --page page` toggles it.
 
 ## Run it
 

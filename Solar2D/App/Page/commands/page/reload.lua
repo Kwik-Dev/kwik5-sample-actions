@@ -40,7 +40,7 @@ function ActionCommand:new()
       
       
     -- Page: reload
-    AC.Page:reloadPage(true)
+    AC.Page:reloadPage(false)
       
     
     
@@ -59,7 +59,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"page.reload","params":{"canvas":true}}],"name":"reload"}
+{"actions":[{"command":"page.reload","params":{"canvas":false}}],"name":"reload"}
 ]]
 --
 return ActionCommand

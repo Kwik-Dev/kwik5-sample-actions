@@ -1,17 +1,20 @@
 # Verification
 
-Three checks. `Scripts/verify.sh` runs all of them and writes
-`.kwik/verification/report.md`; `Scripts/check_api.py` runs without the Simulator.
+Four checks. `Scripts/verify.sh` runs the first three and writes
+`.kwik/verification/report.md`; `Scripts/verify-nav.sh` runs the fourth (navigation) as its
+own Simulator run, because it changes the scene and would invalidate a page's command run;
+`Scripts/check_api.py` runs without the Simulator.
 
 ## 1. Static — deterministic, no Simulator
 
-Each of the 74 `App/<book>/commands/<page>/<cmd>.lua` must render code (an empty
+Each of the 80 `App/<book>/commands/<page>/<cmd>.lua` must render code (an empty
 `execute` body is a no-op) and name only classes the plugin's `actionCommand` proxy
-exposes.
+exposes. 74 of them are the catalogue (one per `model.lua` command); the other 6 are the
+navigation sample in the `Page` book (`backToPage`, `toggleNav` on `page01`–`page03`).
 
 ```
 $ python3 Scripts/check_api.py
-modules checked: 74
+modules checked: 80
 calls naming a class the plugin does not have: 0
 modules that render no code: 0
 ```
@@ -45,17 +48,20 @@ it, restores the scene, and records the result per page in `.kwik/verification/p
 Results are cached, so a run the Simulator truncates can be completed by re-running; each
 page gets up to five launch attempts. `--force` re-runs everything.
 
-Last full run (2026-12-09):
+Last full run (2026-12-12):
 
-**23/23 pages measured · 74/74 commands accounted for · 63 ok · 7 error · 4 skipped · 0 API calls missing.**
+**26/26 pages measured · 80 commands accounted for · 70 ok · 6 error · 4 skipped · 0 API calls missing.**
 
-| book | page | measured | ok | error | skipped |
+| book | page | completed | ok | error | skipped |
 |---|---|---|---|---|---|
 | Animation | animation | yes | 4 | 1 | 0 |
 | Audio | audio | yes | 11 | 0 | 0 |
 | Image | image | yes | 1 | 0 | 0 |
 | Layer | layer | yes | 2 | 0 | 0 |
-| Page | page | yes | 3 | 1 | 0 |
+| Page | page | yes | 4 | 0 | 0 |
+| Page | page01 | yes | 2 | 0 | 0 |
+| Page | page02 | yes | 2 | 0 | 0 |
+| Page | page03 | yes | 2 | 0 | 0 |
 | Controls | action | yes | 3 | 0 | 0 |
 | Controls | condition | yes | 6 | 0 | 0 |
 | Controls | loop | yes | 5 | 0 | 0 |
@@ -75,26 +81,81 @@ Last full run (2026-12-09):
 | Replacements | web | yes | 1 | 0 | 0 |
 | Physics | physics | yes | 3 | 0 | 0 |
 
-### The 7 errors — every one is a plugin defect or a book service this project has no PSD for
+### The 6 errors — every one is a plugin defect or a book service this project has no PSD for
+
+`Page/page` **showHideNavigation used to be the seventh**; it now passes by execution, not by
+a project-side shim. The plugin action layer takes an explicit `mode`, the component exposes
+module-level `show`/`hide`, and the panel and the action share one module (see
+[Navigation](#4-navigation--one-dedicated-simulator-run) below).
 
 | command | error | cause (file:line) |
 |---|---|---|
 | `Animation/animation` pause | `attempt to call method 'pause'` | `kwik/commands/kwik/animationAction.lua:3` calls `anim:pause()`, but the object the `linear` class builds answers `play`, `resume`, `playRandom`, `playSequential` and not `pause` — the other four pass |
-| `Page/page` showHideNavigation | `attempt to call field 'show'` | `kwik/commands/kwik/pageAction.lua:21-26` calls `Navigation.show()`/`hide()` on the **module**, but `custom/components/page_navigation.lua` exposes `show`/`hide` on an **instance** (`.new`) |
 | `Controls/language` set | `module 'page_reload' not found` | `kwik/commands/kwik/languageAction.lua:11` does `composer.gotoScene("page_reload")`, a bare scene name that does not resolve from `App/<book>` |
 | `Controls/variable` editVar | `module 'contoller.…' not found` | a misspelling inside `kwik/commands/kwik/variableAction.lua` |
 | `Replacements/countdown` reset | `attempt to index a nil value` | `kwik/commands/kwik/countdownAction.lua:16` builds the module path `"…components…layers,"..target.."_counter"` — a **comma** where a dot belongs |
 | `Replacements/particles` play, stop | `attempt to call method 'start'` | `particleAction.lua` calls `obj:start()`, and `kwik/components/kwik/layer_particles.lua` creates the emitter (`display.newEmitter`) and inserts it into the scene group without registering it under any name, so the template's `UI.sceneGroup["<target>"]` can never be the emitter |
 
-All six defects are filed upstream with the reproduction: **Kwik-Dev/kwik5-plugin#44**. None
-of them can be fixed from this repository — the project runs the *installed* plugin release
-(`Solar2D/lua_modules/kwiksher`, bytecode), not the plugin source tree.
+All six defects are filed upstream with the reproduction: **Kwik-Dev/kwik5-plugin#44** —
+section 2 of that issue (`showHideNavigation`) is fixed and can be closed; the other five
+remain. They cannot be fixed from this repository — the project runs the *installed* plugin
+release (`Solar2D/lua_modules/kwiksher`), not the plugin source tree; in this checkout it is
+a symlink to the `kwik5-plugin` working tree, which is why the navigation fix is exercisable
+here before a release.
 
 ### The 4 skipped
 
 `Interactions/canvas` brush/erase/redo/undo: `AC.Canvas:*` aborts the Simulator through the C
 bridge when the canvas object is absent, and the error escapes `pcall`, so executing them
 kills the run. They are reported `SKIPPED` instead.
+
+## 4. Navigation — one dedicated Simulator run
+
+`Scripts/verify-nav.sh` boots the `Page` book on its control page with
+`require("selfcheck.navigation").run(scene, "Page", "page")` instrumented into `onInit`, and
+prints one `[navcheck]` line per check. It is a separate run from §3 on purpose: `gotoPage`
+and `autoPlay` change the scene, which would pull the ground out from under the per-command
+execution `runner.lua` performs.
+
+| check | asserts |
+|---|---|
+| `scenes` | `App/Page/index.lua` is exactly `page`, `page01`, `page02`, `page03`, in that order — a missing `page03` fails |
+| `thumbnails` | every scene resolves `App/Page/assets/thumbnails/<scene>.png` — a renamed page is a text label in the strip, not a picture |
+| `component` | `custom/components/page_navigation.lua` exists, exposes module-level `show`/`hide`, and the strip built an instance |
+| `show` / `hide` | `mode = "show"` / `"hide"` are absolute and the panel's alpha follows (1 / 0) |
+| `tap toggle on/off` | a `tap` dispatched on the `navToggle` button layer runs the generated actionCommand and flips the strip, twice |
+| `autoPlay` | the app advances to the next scene and keeps advancing — the old timer re-showed one scene forever |
+| `tap gotoPage` | a `tap` on `navNext` lands on `page02`; `page03` is then visited explicitly |
+| `tap back` | a `tap` on page03's `backBtn` (`gotoPage` PREVIOUS) lands on `page02` |
+| `reload` | `AC.Page:reloadPage(false)` completes, including the rebuilt scene (a bare `composer.gotoScene` carries no props) |
+
+Last run (2026-12-12): **12/12 pass**.
+
+```
+$ ./Scripts/verify-nav.sh
+scenes: 4 [page,page01,page02,page03], want 4 [page,page01,page02,page03] PASS
+thumbnails: 4/4 resolved PASS
+component: show=function hide=function instance=built PASS
+show: visible=true alpha=1 PASS
+hide: visible=false alpha=0 PASS
+tap toggle on: tapped visible=true alpha=1 PASS
+tap toggle off: tapped visible=false alpha=0 PASS
+autoPlay: page -> page01 PASS
+tap gotoPage: current=page02 PASS
+gotoPage page03: current=page03 PASS
+tap back: current=page02 PASS
+reload: no error PASS
+done pass=12 fail=0
+RESULT PASS
+```
+
+The button checks dispatch a `tap` event **on the layer's own display object**
+(`obj:dispatchEvent({name="tap", …, numTaps=1})`), so the button class's listener relays it
+to `UI.scene` and the scene runs the generated actionCommand exactly as a finger would —
+the check never calls `AC.Page:*` for the tap cases. The layers are
+`navToggle`/`navNext`/`navReload`/`navAuto` on `page` and `backBtn` on each target, every one
+a `--class button --action onTap=<command>` layer, and the run visits `page03` so the fourth
+page and its own trigger are covered.
 
 ## What actually wires a page to its class (worked once, for Animation)
 

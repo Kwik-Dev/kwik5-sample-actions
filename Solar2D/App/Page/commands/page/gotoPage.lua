@@ -38,7 +38,7 @@ function ActionCommand:new()
       
       
       
-    AC.Page:gotoPage("", "", 0, 0);
+    AC.Page:gotoPage("page02", "", 0, 1000);
       
       
     
@@ -58,7 +58,7 @@ function ActionCommand:new()
 end
 --
 ActionCommand.model = [[
-{"actions":[{"command":"page.gotoPage","params":{"delay":0,"duration":0,"effect":"","pageName":""}}],"name":"gotoPage"}
+{"actions":[{"command":"page.gotoPage","params":{"delay":0,"duration":1000,"effect":"","pageName":"page02"}}],"name":"gotoPage"}
 ]]
 --
 return ActionCommand
