@@ -23,6 +23,12 @@ RUN=".kwik/shots"
 HELPER="$RUN/winid"
 mkdir -p "$RUN" "$(dirname "$OUT")"
 
+# window_id() — the project window's id, never the launcher's.
+#
+# The Simulator keeps a *launcher* window ("Projects", "New Project", "Open Project", "Recent
+# Projects") beside the project window, and it is the larger of the two — picking "biggest Corona
+# window" once photographed the launcher instead of the editor. Preference order: a window whose
+# title names the editor skin, then any window that is not the launcher, then the largest.
 window_id() {
   if [ ! -x "$HELPER" ]; then
     if ! command -v swiftc >/dev/null 2>&1; then
@@ -30,7 +36,16 @@ window_id() {
     fi
     swiftc -O -o "$HELPER" Scripts/sim-shot.swift >/dev/null 2>&1 || return 1
   fi
-  "$HELPER" 2>/dev/null | head -1
+  "$HELPER" 2>/dev/null | awk -F '\t' '
+    $2 ~ /Editor/ && $2 !~ /Console/ { print $1; found = 1; exit }
+    { rows[NR] = $1; titles[NR] = $2 }
+    END {
+      if (found) exit
+      for (i = 1; i <= NR; i++) {
+        if (titles[i] !~ /Projects|New Project|Open Project|Recent|Console|Welcome/) { print rows[i]; exit }
+      }
+      if (NR > 0) print rows[1]
+    }'
 }
 
 # The window has to exist; `kwik run` and a page transition both take a moment.

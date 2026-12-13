@@ -16,6 +16,7 @@ guard let windows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[S
 struct Row {
     let id: Int
     let area: Double
+    let title: String
 }
 
 var rows: [Row] = []
@@ -28,9 +29,13 @@ for window in windows {
     // Skip the 1x1 helper windows some Cocoa apps keep around.
     guard width > 100, height > 100 else { continue }
     let id = window[kCGWindowNumber as String] as? Int ?? 0
-    rows.append(Row(id: id, area: width * height))
+    let title = window[kCGWindowName as String] as? String ?? ""
+    rows.append(Row(id: id, area: width * height, title: title))
 }
 
+// One line per window: id, then the title (spaces intact), then the area. The caller picks by
+// title — the Simulator keeps a *launcher* window ("Projects", "New Project", …) next to the
+// project window, and it is the larger of the two.
 for row in rows.sorted(by: { $0.area > $1.area }) {
-    print(row.id)
+    print("\(row.id)\t\(row.title.replacingOccurrences(of: "\t", with: " "))\t\(Int(row.area))")
 }
