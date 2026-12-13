@@ -27,6 +27,9 @@ local navigationProps = {
   Layer          = false,
   Physics        = false,
   Replacements   = false,
+  -- The In-App Purchase sample: three pages for the shop/lock story, not a page browser, and
+  -- its assets/thumbnails/ are deliberately empty (the plates are shapes, not plates from a PSD).
+  ["Page-IAP"]   = false,
   -- The navigation sample: strip along the bottom (clear of the editor's layer panel),
   -- opener at the bottom-right so it is visible while the editor UI is up.
   Page = {

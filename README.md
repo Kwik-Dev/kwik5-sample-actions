@@ -9,11 +9,12 @@ The catalogue is generated from **`kwik5-plugin/resources/template/commands/mode
 actions each page holds and what their default parameters are). That file is the source
 of truth: if it gains a command, this project is out of date.
 
-- **9 books**, **26 pages**: the catalogue is **23 pages / 74 actions**, and the `Page` book
+- **10 books**, **29 pages**: the catalogue is **23 pages / 74 actions**; the `Page` book
   additionally carries three navigation targets (`page01`–`page03`, 6 commands) that exist
-  to exercise the navigation strip. `kwik book` reports exactly 9. The verification harness
-  lives outside the catalogue, in `Solar2D/selfcheck/runner.lua` and
-  `Solar2D/selfcheck/navigation.lua`.
+  to exercise the navigation strip, and the `Page-IAP` book is the In-App Purchase sample
+  (3 pages, one of them locked). `kwik book` reports exactly 10. The verification harness
+  lives outside the catalogue, in `Solar2D/selfcheck/runner.lua`,
+  `Solar2D/selfcheck/navigation.lua` and `Solar2D/selfcheck/iap.lua`.
 - Book names are the model's category names (`Animation`, `Audio`, `Controls`, `Interactions`,
   `Replacements`, ...); page names are the `commandClass` string, unchanged.
 - Every action lives at `Solar2D/App/<book>/commands/<page>/<command>.lua`, with its
@@ -168,6 +169,14 @@ commands, and the navigation run — and writes
   twice, `navNext`, and `backBtn` on `page03`), autoPlay advancing, `page03` visited,
   `gotoPage` landing on `page02`/`page03` and back, and `reload` completing without a
   runtime error. **12/12 pass.**
+- **In-App Purchase:** `Scripts/verify-iap.sh` boots the `Page-IAP` book on its shop page and
+  asserts the store glue (`[iapcheck]`): the catalogue carries the product, `AC.Purchase` has
+  `buy`/`restore`, the editor's action catalogue offers `Purchase`, the page is locked before
+  it is bought, entering it un-bought rewinds to the shop, the inventory write unlocks it,
+  the page then stays, the Buy button's alpha drops to 0, and a reset plus a restore sweep
+  re-locks and re-unlocks. **11/11 pass.** iap_badger's debug purchase/restore alerts need a
+  human, so the check drives the same inventory writes the store's callbacks perform;
+  `Scripts/readme.md` has the manual click-through.
 
 [`docs/verification.md`](docs/verification.md) has the per-page table, the 6 remaining
 catalogue errors with the exact plugin defect behind each one, the 4 skipped canvas
@@ -260,6 +269,46 @@ nothing unless a page asks for it.
 `Solar2D/App/page_reload.lua` is a one-screen scene that exists because
 `languageAction.lua:11` reloads with `composer.gotoScene("page_reload")` — a bare scene name.
 It is not a book and carries no page of the catalogue.
+
+## In-App Purchase sample (`Page-IAP` book)
+
+The one place kwik4's page-unlock feature is wired end to end. Three pages, a store, and a lock:
+
+| scene | role | commands |
+| --- | --- | --- |
+| `page01` | free page, `SHOP >` | `toShop` (gotoPage) |
+| `page02` | the shop: `OPEN PAGE 3`, `BUY PAGE 3`, `RESTORE`, `BACK` | `toLocked`, `buyPage03` (purchase.buy), `restorePurchases` (purchase.restore), `backToPage` |
+| `page03` | the sold page, `BACK` | `backToPage`; model carries `unlock = { product = "page03", redirect = "page02", delay = 0.6 }` |
+
+The lock is **one field in the page module**; `components/kwik/page_unlock.lua` (plugin) reads it
+after the page is on screen and sends a reader who does not own the product back to `page02`.
+`buyBtn` is a button interaction with `product = "page03"` and `buyProductHide = true`, so it
+hides itself once the product is in the inventory.
+
+The store is **project code**, at `Solar2D/components/store/` —
+
+| file | what it holds |
+| --- | --- |
+| `model.lua` | the products (`page03` and its three store ids), the inventory filename, the hash `salt`, `debug`, the alert texts |
+| `IAP.lua` | init/buy/restore/isUnlocked over iap_badger; writes the inventory under both `<product>` and kwik4's `unlock_<product>` |
+| `view.lua` | the blocking spinner and the alerts |
+
+It is the same three files `kwik5-project-template` ships, so a new project starts with them.
+
+```bash
+./Scripts/verify-iap.sh     # [iapcheck] ... RESULT PASS, 11 checks
+```
+
+`Scripts/iap-screenshots.sh` (page, production mode) and `Scripts/iap-editor-screenshots.sh` (the
+editor's `Purchase` tool, the action's props row, the button's `product`/`buyProductHide`) regenerate
+the images on that tutorial page; both capture the Simulator window through `Scripts/sim-shot.sh`.
+`Scripts/readme.md` has the details, including why `display.save` is not used.
+
+iap_badger runs in debug mode on the Simulator and asks a human which store response to fake, so
+the script drives `IAP:grant` / `IAP:simulateRestore` — the inventory writes the real callbacks
+perform — and the manual click-through (Buy → *Successful*, RESTORE → *Restore products*) lives in
+`Scripts/readme.md`. On a device the same code contacts the real store; set the ids, change
+`salt`, and leave `debug = false` in `model.lua`.
 
 ## Asset footprint
 
